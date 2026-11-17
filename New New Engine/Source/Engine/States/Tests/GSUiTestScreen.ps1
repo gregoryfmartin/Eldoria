@@ -73,7 +73,7 @@ Class GSUiTestScreen : SMState {
             # 1 - KEYS PRESSED
             # 2 - ELDORIA CORE
 
-            [SMState]$SelfState                = $Context.References[[SMState]::ContextEldoriaCore].GameState.States[$Context.References[[SMState]::ContextEldoriaCore].GameState.CurrentState]
+            [SMState]$SelfState                = $Context.References[[SMState]::ContextSelfState]
             [List[ConsoleKeyInfo]]$KeysPressed = $Context.References[[SMState]::ContextKeysPressed]
 
             If($KeysPressed.Count -GT 0) {

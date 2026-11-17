@@ -22,8 +22,8 @@ Class SMUiElementInit : SMState {
             )
 
             # CONTEXT MAPPING:
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementInit_OnExit', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementInit_OnExit', $Context)
         }
 
         $this.OnUpdate = {
@@ -32,8 +32,8 @@ Class SMUiElementInit : SMState {
             )
 
             # CONTEXT MAPPING:
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementInit_OnUpdate', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementInit_OnUpdate', $Context)
         }
     }
 }
@@ -56,8 +56,8 @@ Class SMUiElementDeinit : SMState {
             )
 
             # CONTEXT MAPPING
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementDeinit_OnEnter', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementDeinit_OnEnter', $Context)
         }
 
         $this.OnExit = {
@@ -66,8 +66,8 @@ Class SMUiElementDeinit : SMState {
             )
 
             # CONTEXT MAPPING
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementDeinit_OnExit', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementDeinit_OnExit', $Context)
         }
 
         $this.OnUpdate = {
@@ -76,8 +76,8 @@ Class SMUiElementDeinit : SMState {
             )
 
             # CONTEXT MAPPING
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementDeinit_OnUpdate', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementDeinit_OnUpdate', $Context)
         }
     }
 }
@@ -100,8 +100,8 @@ Class SMUiElementActive : SMState {
             )
 
             # CONTEXT MAPPING
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementActive_OnEnter', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementActive_OnEnter', $Context)
         }
 
         $this.OnExit = {
@@ -110,8 +110,8 @@ Class SMUiElementActive : SMState {
             )
 
             # CONTEXT MAPPING
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementActive_OnExit', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementActive_OnExit', $Context)
         }
 
         $this.OnUpdate = {
@@ -120,8 +120,8 @@ Class SMUiElementActive : SMState {
             )
 
             # CONTEXT MAPPING
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementActive_OnUpdate', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementActive_OnUpdate', $Context)
         }
     }
 }
@@ -144,8 +144,8 @@ Class SMUiElementInactive : SMState {
             )
 
             # CONTEXT MAPPING
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementInactive_OnEnter', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementInactive_OnEnter', $Context)
         }
 
         $this.OnExit = {
@@ -154,8 +154,8 @@ Class SMUiElementInactive : SMState {
             )
 
             # CONTEXT MAPPING
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementInactive_OnExit', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementInactive_OnExit', $Context)
         }
 
         $this.OnUpdate = {
@@ -164,8 +164,8 @@ Class SMUiElementInactive : SMState {
             )
 
             # CONTEXT MAPPING
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementInactive_OnUpdate', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementInactive_OnUpdate', $Context)
         }
     }
 }
@@ -188,8 +188,8 @@ Class SMUiElementFocused : SMState {
             )
 
             # CONTEXT MAPPING
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementFocused_OnEnter', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementFocused_OnEnter', $Context)
         }
 
         $this.OnExit = {
@@ -198,8 +198,8 @@ Class SMUiElementFocused : SMState {
             )
 
             # CONTEXT MAPPING
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementFocused_OnExit', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementFocused_OnExit', $Context)
         }
 
         $this.OnUpdate = {
@@ -208,8 +208,8 @@ Class SMUiElementFocused : SMState {
             )
 
             # CONTEXT MAPPING
-            # 0 - UIBASE
-            $Context.References[0].Publish('SMUiElementFocused_OnUpdate', $Context)
+            # SelfElement - UIBASE
+            $Context.References[[SMUiElementStateMachine]::ContextSelfElement].Publish('SMUiElementFocused_OnUpdate', $Context)
         }
     }
 }
@@ -227,6 +227,7 @@ Class SMUiElementFocused : SMState {
 ###############################################################################
 
 Class SMUiElementStateMachine : SMStateMachine {
+    Static [String]$ContextSelfElement   = 'SelfElement'
     Static [String]$TransitionReady      = 'Ready'
     Static [String]$TransitionActivate   = 'Activate'
     Static [String]$TransitionDeactivate = 'Deactivate'

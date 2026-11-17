@@ -15,15 +15,15 @@ Set-StrictMode -Version Latest
 ###############################################################################
 
 Class Context {
-    [Object[]]$References
+    [Hashtable]$References
 
     Context() {
         $this.References = @{}
     }
 
     Context(
-        [Object[]]$References
+        [Hashtable]$References
     ) {
-        $this.References = ($null -EQ $References) ? @() : $References
+        $this.References = ($null -EQ $References) ? @{} : $References
     }
 }

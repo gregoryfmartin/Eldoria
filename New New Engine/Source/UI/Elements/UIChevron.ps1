@@ -20,38 +20,63 @@ Class UIChevron : UIBase {
     [ATCoordinates]$DrawCoordinates
 
     UIChevron() : base() {
-        $this.Dirty           = $true
-        $this.UseATReset      = $true
-        $this.Orientation     = [UIChevronOrientation]::Left
-        $this.DrawCoordinates = [ATCoordinates]::new(1, 1)
+        $this.Dirty                  = $true
+        $this.UseATReset             = $true
+        $this.Orientation            = [UIChevronOrientation]::Left
+        $this.DrawCoordinates        = [ATCoordinates]::new(1, 1)
+        $this.Prefix.ForegroundColor = [ATForegroundColor24]::new([ColorLibrary]::UIChevronInactive)
+        $this.SetupStates()
     }
 
     UIChevron(
         [UIChevronOrientation]$Orientation,
         [ATCoordinates]$DrawCoordinates
     ) : base() {
-        $this.Dirty           = $true
-        $this.UseATReset      = $true
-        $this.Orientation     = $Orientation
-        $this.DrawCoordinates = $DrawCoordinates
+        $this.Dirty                  = $true
+        $this.UseATReset             = $true
+        $this.Orientation            = $Orientation
+        $this.DrawCoordinates        = $DrawCoordinates
+        $this.Prefix.ForegroundColor = [ATForegroundColor24]::new([ColorLibrary]::UIChevronInactive)
+        $this.SetupStates()
+    }
 
-        # TEST CODE
-        $this.Behavior.Active = $true
-        # $this.Behavior.HasFocus = $true
+    [Void]SetupStates() {
+        $this.Subscribe(@{
+            'SMUiElementInactive_OnEnter' = {
+                Param(
+                    [Context]$Context
+                )
+
+                [UIChevron]$SelfElement = $Context.References[[SMUiElementStateMachine]::ContextSelfElement]
+
+                $SelfElement.Prefix.ForegroundColor = [ATForegroundColor24]::new([ColorLibrary]::UIChevronInactive)
+                $SelfElement.Dirty                  = $true
+            }
+            'SMUiElementActive_OnEnter' = {
+                Param(
+                    [Context]$Context
+                )
+
+                [UIChevron]$SelfElement = $Context.References[[SMUiElementStateMachine]::ContextSelfElement]
+
+                $SelfElement.Prefix.ForegroundColor = [ATForegroundColor24]::new([ColorLibrary]::UIChevronActive)
+                $SelfElement.Dirty                  = $true
+            }
+            'SMUiElementFocused_OnEnter' = {
+                Param(
+                    [Context]$Context
+                )
+
+                [UIChevron]$SelfElement = $Context.References[[SMUiElementStateMachine]::ContextSelfElement]
+
+                $SelfElement.Prefix.ForegroundColor = [ATForegroundColor24]::new([ColorLibrary]::UIChevronHasFocus)
+                $SelfElement.Dirty                  = $true
+            }
+        })
     }
 
     [String]ToAnsiControlSequenceString() {
         $this.Prefix.Coordinates = [ATCoordinates]::new($this.DrawCoordinates)
-
-        If($this.Behavior.Active -EQ $true) {
-            If($this.Behavior.HasFocus -EQ $true) {
-                $this.Prefix.ForegroundColor = [ColorLibrary]::UIChevronHasFocus
-            } Else {
-                $this.Prefix.ForegroundColor = [ColorLibrary]::UIChevronActive
-            }
-        } Else {
-            $this.Prefix.ForegroundColor = [ColorLibrary]::UIChevronInactive
-        }
 
         Switch($this.Orientation) {
             ([UIChevronOrientation]::Left) {

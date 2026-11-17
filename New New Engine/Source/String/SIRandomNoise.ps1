@@ -21,7 +21,7 @@ Class SIRandomNoise : SceneImage {
         $this.ColorMap = New-Object 'ATBackgroundColor24[]' ([Int32](([Int32]([SceneImage]::Width)) * ([Int32]([SceneImage]::Height))))
 
         For($Color = 0; $Color -LT $this.ColorMap.Count; $Color++) {
-            $this.ColorMap[$Color] = [ColorLibrary]::Random
+            $this.ColorMap[$Color] = [ATBackgroundColor24]::new([ColorLibrary]::GetRandom())
         }
         $this.CreateSceneImageATString($this.ColorMap)
         $this.ColorMap = $null

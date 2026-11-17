@@ -39,8 +39,7 @@ Class SIInternalBase : SceneImage {
             [Int]$A = 0
             Foreach($B in $JsonData['ColorData']) {
                 If($B -IS [String]) {
-                    [String]$C = [String]::Format("CC{0}24", $B)
-                    $this.ColorMap[$A] = New-Object "$($C)"
+                    $this.ColorMap[$A] = [ATBackgroundColor24]::new([ColorLibrary]::$B)
                 } Elseif($B -IS [Array]) {
                     $this.ColorMap[$A] = [ATBackgroundColor24]::new(
                         [TrueColor]::new(

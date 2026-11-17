@@ -41,6 +41,10 @@ Class StringAnimator {
     [Void]Update(
         [Double]$Dt
     ) {
+        If($this.FrameDuration -LE 0.0 -OR $this.Frames.Length -EQ 0) {
+            Return
+        }
+
         $this.Timer += $Dt
 
         If($this.Timer -GE $this.FrameDuration) {

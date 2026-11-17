@@ -42,8 +42,8 @@ Class ATCoordinates {
     ATCoordinates(
         [ATCoordinates]$CopyFrom
     ) {
-        $this.Row    = $CopyFrom.Row
-        $this.Column = $CopyFrom.Column
+        $this.Row    = [ClampableInt]::new($CopyFrom.Row.Value, $CopyFrom.Row.Floor, $CopyFrom.Row.Ceiling)
+        $this.Column = [ClampableInt]::new($CopyFrom.Column.Value, $CopyFrom.Column.Floor, $CopyFrom.Column.Ceiling)
     }
 
     [String]ToAnsiControlSequenceString() {

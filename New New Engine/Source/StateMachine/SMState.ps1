@@ -17,9 +17,10 @@ Set-StrictMode -Version Latest
 ###############################################################################
 
 Class SMState {
-    Static [Int]$ContextDeltaTime   = 0
-    Static [Int]$ContextKeysPressed = 1
-    Static [Int]$ContextEldoriaCore = 2
+    Static [String]$ContextDeltaTime   = 'DeltaTime'
+    Static [String]$ContextKeysPressed = 'KeysPressed'
+    Static [String]$ContextEldoriaCore = 'EldoriaCore'
+    Static [String]$ContextSelfState   = 'SelfState'
 
     [String]$Name
     [ScriptBlock]$OnEnter

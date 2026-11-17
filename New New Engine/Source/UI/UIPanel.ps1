@@ -39,12 +39,9 @@ Class UIPanel : UIContainer {
     ) {
         ([UIContainer]$this).Update($Context)
 
-        If($this.Active -EQ $true) {
+        If($this.IsActive() -EQ $true) {
             Foreach($UiElement in $this.UiElementListing.GetEnumerator()) {
-                $UiElement.Value.Update([Context]::new(@(
-                    $UiElement.Value,
-                    $Context
-                )))
+                $UiElement.Value.Update($Context)
             }
         }
     }
@@ -52,7 +49,7 @@ Class UIPanel : UIContainer {
     [Void]Draw() {
         ([UIContainer]$this).Draw()
         
-        If($this.Active -EQ $true) {
+        If($this.IsActive() -EQ $true) {
             Foreach($UiElement in $this.UiElementListing.GetEnumerator()) {
                 $UiElement.Value.Draw()
             }
@@ -65,10 +62,7 @@ Class UIPanel : UIContainer {
         ([UIContainer]$this).Activate($Context)
 
         Foreach($UiElement in $this.UiElementListing.GetEnumerator()) {
-            $UiElement.Value.Activate([Context]::new(@(
-                $UiElement.Value,
-                $Context
-            )))
+            $UiElement.Value.Activate($Context)
         }
     }
 
@@ -78,10 +72,7 @@ Class UIPanel : UIContainer {
         ([UIContainer]$this).Deactivate($Context)
 
         Foreach($UiElement in $this.UiElementListing.GetEnumerator()) {
-            $UiElement.Value.Deactivate([Context]::new(@(
-                $UiElement.Value,
-                $Context
-            )))
+            $UiElement.Value.Deactivate($Context)
         }
     }
 }

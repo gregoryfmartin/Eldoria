@@ -29,6 +29,8 @@ Class UICellSpinner : UIBase {
             2 # START WITH SOMETHING SMALL SO I CAN TEST IT
         )
         $this.AnimationSpeedScalar = 1.0 # I'M NOT EVEN SURE I'M GOING TO USE THIS, BUT I'M HANGING ONTO IT FOR THE TIME BEING
+        $this.SetUserData("$($this.Animator.GetCurrentFrame())")
+        $this.Dirty = $true
     }
 
     UICellSpinner(
@@ -46,17 +48,23 @@ Class UICellSpinner : UIBase {
         )
         $this.AnimationSpeedScalar   = 1.0
         $this.Prefix.ForegroundColor = [ATForegroundColor24]::new($ForegroundColor)
+        $this.SetUserData("$($this.Animator.GetCurrentFrame())")
+        $this.Dirty = $true
     }
 
     [Void]Update(
         [Context]$Context
     ) {
-        [Double]$DeltaTime = $Context.References[1].References[[SMState]::ContextDeltaTime]
+        ([UIBase]$this).Update($Context)
+
+        [Double]$DeltaTime     = $Context.References[[SMState]::ContextDeltaTime]
+        [Int]$PreviousFrameIdx = $this.Animator.CurrentFrameIndex
 
         $this.Animator.Update($DeltaTime)
-        $this.SetUserData("$($this.Animator.GetCurrentFrame())")
 
-        # THIS MIGHT NEED INVESTIGATED A BIT MORE
-        $this.Dirty = $true
+        If($this.Animator.CurrentFrameIndex -NE $PreviousFrameIdx) {
+            $this.SetUserData("$($this.Animator.GetCurrentFrame())")
+            $this.Dirty = $true
+        }
     }
 }

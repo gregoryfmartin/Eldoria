@@ -112,11 +112,11 @@ Class GameCore {
         }
 
         If($null -NE $this.GameState) {
-            $this.GameState.Update([Context]::new(@(
-                $DeltaTime,
-                $KeysPressedThisFrame,
-                $this
-            )))
+            $this.GameState.Update([Context]::new(@{
+                [SMState]::ContextDeltaTime   = $DeltaTime
+                [SMState]::ContextKeysPressed = $KeysPressedThisFrame
+                [SMState]::ContextEldoriaCore = $this
+            }))
         }
     }
 

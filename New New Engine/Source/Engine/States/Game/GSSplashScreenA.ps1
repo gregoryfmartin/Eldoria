@@ -61,8 +61,7 @@ Class GSSplashScreenA : SMState {
 
             Write-Host "$([ATControlSequences]::DrawOptimizeOn)" -NoNewline
 
-            # THIS IS SUPER FUCKING DISGUSTING, AND POTENTIALLY UNSAFE, BUT REFERENCES ARE REFERENCES, AND I'M LAZY
-            $Context.References[[SMState]::ContextEldoriaCore].GameState.States[$Context.References[[SMState]::ContextEldoriaCore].GameState.CurrentState].SampleContainer.Draw()
+            $Context.References[[SMState]::ContextSelfState].SampleContainer.Draw()
             
             Write-Host "$([ATControlSequences]::DrawOptimizeOff)" -NoNewline
         }

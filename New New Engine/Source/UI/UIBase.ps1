@@ -15,184 +15,13 @@ Set-StrictMode -Version Latest
 #
 ###############################################################################
 
-# Class UIBaseInit : SMState {
-#     UIBaseInit() : base('UIBaseInit') {
-#         $this.OnEnter = {
-#             # THIS DOESN'T GET CALLED DUE TO BEING THE INITIAL STATE
-#             # I NEVER DID FIX THAT BUG
-#         }
-
-#         $this.OnExit = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseInit_OnExit', $Context)
-#         }
-
-#         $this.OnUpdate = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseInit_OnUpdate', $Context)
-#         }
-#     }
-# }
-
-# Class UIBaseDeinit : SMState {
-#     UIBaseDeinit() : base('UIBaseDeinit') {
-#         $this.OnEnter = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseDeinit_OnEnter', $Context)
-#         }
-
-#         $this.OnExit = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseDeinit_OnExit', $Context)
-#         }
-
-#         $this.OnUpdate = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseDeinit_OnUpdate', $Context)
-#         }
-#     }
-# }
-
-# Class UIBaseActive : SMState {
-#     UIBaseActive() : base('UIBaseActive') {
-#         $this.OnEnter = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseActive_OnEnter', $Context)
-#         }
-
-#         $this.OnExit = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseActive_OnExit', $Context)
-#         }
-
-#         $this.OnUpdate = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseActive_OnUpdate', $Context)
-#         }
-#     }
-# }
-
-# Class UIBaseInactive : SMState {
-#     UIBaseInactive() : base('UIBaseInactive') {
-#         $this.OnEnter = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseInactive_OnEnter', $Context)
-#         }
-
-#         $this.OnExit = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseInactive_OnExit', $Context)
-#         }
-
-#         $this.OnUpdate = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseInactive_OnUpdate', $Context)
-#         }
-#     }
-# }
-
-# Class UIBaseFocused : SMState {
-#     UIBaseFocused() : base('UIBaseFocused') {
-#         $this.OnEnter = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseFocused_OnEnter', $Context)
-#         }
-
-#         $this.OnExit = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseFocused_OnExit', $Context)
-#         }
-
-#         $this.OnUpdate = {
-#             Param(
-#                 [Context]$Context
-#             )
-
-#             # CONTEXT MAPPING HERE:
-#             # 0 - UIBASE
-#             $Context.References[0].Publish('UIBaseFocused_OnUpdate', $Context)
-#         }
-#     }
-# }
-
 Class UIBase : ATString {
     [String]$Blank
     [Boolean]$Dirty
     [UIElementBehavior]$Behavior
-
-    # [SMStateMachine]$BaseStateMachine
     [SMUiElementStateMachine]$BaseStateMachine
     [Dictionary[String, List[ScriptBlock]]]$StateEvents
 
-    # [Boolean]$CanHaveFocus
-    # [Boolean]$HasFocus
-    # [Boolean]$Active
-    
     UIBase() : base() {
         $this.Dirty            = $false
         $this.Blank            = ' '
@@ -201,94 +30,64 @@ Class UIBase : ATString {
         $this.StateEvents      = [Dictionary[String, List[ScriptBlock]]]::new()
         $this.BaseStateMachine = [SMUiElementStateMachine]::new()
 
-<#
-        $this.BaseStateMachine.AddStates(@(
-            [UIBaseInit]::new(),
-            [UIBaseDeinit]::new(),
-            [UIBaseActive]::new(),
-            [UIBaseInactive]::new(),
-            [UIBaseFocused]::new()
-        ))
-
-        $this.BaseStateMachine.AddTransitions(@(
-            [SMTransition]::new(
-                'UIBaseInit',
-                'Ready',
-                'UIBaseInactive'
-            ),
-            [SMTransition]::new(
-                'UIBaseInactive',
-                'Activate',
-                'UIBaseActive'
-            ),
-            [SMTransition]::new(
-                'UIBaseActive',
-                'Deactivate',
-                'UIBaseInactive'
-            ),
-            [SMTransition]::new(
-                'UIBaseActive',
-                'Focus',
-                'UIBaseFocused'
-            ),
-            [SMTransition]::new(
-                'UIBaseFocused',
-                'Unfocus',
-                'UIBaseActive'
-            ),
-            [SMTransition]::new(
-                'UIBaseFocused',
-                'Deactivate',
-                'UIBaseInactive'
-            ),
-            [SMTransition]::new(
-                'UIBaseInactive',
-                'Deinit',
-                'UIBaseDeinit'
-            ),
-            [SMTransition]::new(
-                'UIBaseActive',
-                'Deinit',
-                'UIBaseDeinit'
-            ),
-            [SMTransition]::new(
-                'UIBaseFocused',
-                'Deinit',
-                'UIBaseDeinit'
-            ),
-            [SMTransition]::new(
-                'UIBaseInit',
-                'Deinit',
-                'UIBaseDeinit'
-            )
-        ))
-
-        $this.Subscribe(
-            'UIBaseInit_OnUpdate',
-            {
+        $this.Subscribe(@{
+            'SMUiElementInit_OnUpdate' = {
                 Param(
                     [Context]$Context
                 )
 
-                [UIBase]$SelfElement = $Context.References[0]
-                
-                $SelfElement.BaseStateMachine.Trigger('Ready', $Context)
-            }
-        )
-#>
-        
-        $this.Subscribe(
-            'SMUiElementInit_OnUpdate',
-            {
-                Param(
-                    [Context]$Context
-                )
-
-                [UIBase]$SelfElement = $Context.References[0]
+                [UIBase]$SelfElement = $Context.References[[SMUiElementStateMachine]::ContextSelfElement]
 
                 $SelfElement.BaseStateMachine.Trigger([SMUiElementStateMachine]::TransitionReady, $Context)
             }
+            'SMUiElementInactive_OnEnter' = {
+                Param(
+                    [Context]$Context
+                )
+
+                [UIBase]$SelfElement = $Context.References[[SMUiElementStateMachine]::ContextSelfElement]
+                $SelfElement.Dirty   = $true
+            }
+            'SMUiElementActive_OnEnter' = {
+                Param(
+                    [Context]$Context
+                )
+
+                [UIBase]$SelfElement = $Context.References[[SMUiElementStateMachine]::ContextSelfElement]
+                $SelfElement.Dirty   = $true
+            }
+            'SMUiElementFocused_OnEnter' = {
+                Param(
+                    [Context]$Context
+                )
+
+                [UIBase]$SelfElement = $Context.References[[SMUiElementStateMachine]::ContextSelfElement]
+                $SelfElement.Dirty   = $true
+            }
+        })
+    }
+
+    [Context]PrepareContext(
+        [Context]$Context
+    ) {
+        If($null -EQ $Context) {
+            $Context = [Context]::new()
+        }
+
+        $Context.References[[SMUiElementStateMachine]::ContextSelfElement] = $this
+
+        Return $Context
+    }
+
+    [Boolean]IsActive() {
+        Return (
+            ($this.BaseStateMachine.CurrentState -EQ [SMUiElementStateMachine]::StateActive) -OR
+            ($this.BaseStateMachine.CurrentState -EQ [SMUiElementStateMachine]::StateFocused)
         )
+    }
+
+    [Boolean]IsFocused() {
+        Return ($this.BaseStateMachine.CurrentState -EQ [SMUiElementStateMachine]::StateFocused)
     }
 
     [Void]Activate(
@@ -296,8 +95,7 @@ Class UIBase : ATString {
     ) {
         # TRIGGER A CHANGE WITH THE STATE MACHINE
         # TO MOVE TO THE ACTIVE STATE
-        # $this.BaseStateMachine.Trigger('Activate', $Context)
-        $this.BaseStateMachine.Trigger([SMUiElementStateMachine]::TransitionActivate, $Context)
+        $this.BaseStateMachine.Trigger([SMUiElementStateMachine]::TransitionActivate, $this.PrepareContext($Context))
     }
 
     [Void]Deactivate(
@@ -305,17 +103,17 @@ Class UIBase : ATString {
     ) {
         # TRIGGER A CHANGE WITH THE STATE MACHINE
         # TO MOVE TO THE INACTIVE STATE
-        # $this.BaseStateMachine.Trigger('Deactivate', $Context)
-        $this.BaseStateMachine.Trigger([SMUiElementStateMachine]::TransitionDeactivate, $Context)
+        $this.BaseStateMachine.Trigger([SMUiElementStateMachine]::TransitionDeactivate, $this.PrepareContext($Context))
     }
 
     [Void]Focus(
         [Context]$Context
     ) {
         # TRIGGER A CHANGE WITH THE STATE MACHINE
-        # TO MOVE TO THE FOCUSED STATE
-        # $this.BaseStateMachine.Trigger('Focus', $Context)
-        $this.BaseStateMachine.Trigger([SMUiElementStateMachine]::TransitionFocus, $Context)
+        # TO MOVE TO THE FOCUSED STATE IF ELEMENT CAN HAVE FOCUS
+        If($this.Behavior.CanHaveFocus -EQ $true) {
+            $this.BaseStateMachine.Trigger([SMUiElementStateMachine]::TransitionFocus, $this.PrepareContext($Context))
+        }
     }
 
     [Void]Unfocus(
@@ -323,8 +121,7 @@ Class UIBase : ATString {
     ) {
         # TRIGGER A CHANGE WITH THE STATE MACHINE
         # TO MOVE TO THE ACTIVE STATE
-        # $this.BaseStateMachine.Trigger('Unfocus', $Context)
-        $this.BaseStateMachine.Trigger([SMUiElementStateMachine]::TransitionUnfocus, $Context)
+        $this.BaseStateMachine.Trigger([SMUiElementStateMachine]::TransitionUnfocus, $this.PrepareContext($Context))
     }
 
     [Void]Deinit(
@@ -332,22 +129,27 @@ Class UIBase : ATString {
     ) {
         # TRIGGER A CHANGE WITH THE STATE MACHINE
         # TO MOVE TO THE DEINIT STATE
-        # $this.BaseStateMachine.Trigger('Deinit', $Context)
-        $this.BaseStateMachine.Trigger([SMUiElementStateMachine]::TransitionDeinit, $Context)
+        $this.BaseStateMachine.Trigger([SMUiElementStateMachine]::TransitionDeinit, $this.PrepareContext($Context))
     }
 
-    [Void]ToggleFocus() {}
+    [Void]ToggleFocus(
+        [Context]$Context
+    ) {
+        If($this.IsFocused() -EQ $true) {
+            $this.Unfocus($Context)
+        } Elseif($this.IsActive() -EQ $true) {
+            $this.Focus($Context)
+        }
+    }
 
-    [Void]ToggleActive() {
-        # If($this.Behavior.Active -EQ $true) {
-        #     $this.Behavior.Active = $false
-
-        #     Return
-        # } Else {
-        #     $this.Behavior.Active = $true
-
-        #     Return
-        # }
+    [Void]ToggleActive(
+        [Context]$Context
+    ) {
+        If($this.IsActive() -EQ $true) {
+            $this.Deactivate($Context)
+        } Else {
+            $this.Activate($Context)
+        }
     }
 
     [Void]Subscribe(
@@ -385,7 +187,7 @@ Class UIBase : ATString {
     [Void]Update(
         [Context]$Context
     ) {
-        $this.BaseStateMachine.Update($Context)
+        $this.BaseStateMachine.Update($this.PrepareContext($Context))
     }
     
     [Void]SetUserData(
@@ -415,7 +217,7 @@ Class UIBase : ATString {
     
     [Void]Draw() {
         If($this.Dirty -EQ $true) {
-            Write-Host "$($this.ToAnsiControlSequenceString())"
+            Write-Host "$($this.ToAnsiControlSequenceString())" -NoNewline
             
             $this.Dirty = $false
         }

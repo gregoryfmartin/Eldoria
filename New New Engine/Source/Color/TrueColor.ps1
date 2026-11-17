@@ -30,15 +30,15 @@ Class TrueColor {
     ) {
         If($null -EQ $Red -OR
             $null -EQ $Green -OR
-            $null -EQ $Red) {
+            $null -EQ $Blue) {
                 $this.Red   = [ColorChannel]::new()
                 $this.Green = [ColorChannel]::new()
                 $this.Blue  = [ColorChannel]::new()
+        } Else {
+            $this.Red   = $Red
+            $this.Green = $Green
+            $this.Blue  = $Blue
         }
-
-        $this.Red   = $Red
-        $this.Green = $Green
-        $this.Blue  = $Blue
     }
 
     TrueColor(
@@ -225,9 +225,20 @@ Class ColorLibrary {
     Static [TrueColor]$UIChevronActive           = [ColorLibrary]::GhostWhite
     Static [TrueColor]$UIChevronInactive         = [ColorLibrary]::DarkSlateGrey
     Static [TrueColor]$UIChevronHasFocus         = [ColorLibrary]::AppleMintLight
+    Static [TrueColor]$UIDialDigitActive         = [ColorLibrary]::GhostWhite
+    Static [TrueColor]$UIDialDigitLeadingZero    = [ColorLibrary]::DarkSlateGrey
+    Static [TrueColor]$UIDialDigitInactive       = [ColorLibrary]::DarkSlateGrey
     Static [TrueColor]$Random                    = [TrueColor]::new(
         [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255)),
         [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255)),
         [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255))
     )
+
+    Static [TrueColor]GetRandom() {
+        Return [TrueColor]::new(
+            [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255)),
+            [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255)),
+            [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255))
+        )
+    }
 }

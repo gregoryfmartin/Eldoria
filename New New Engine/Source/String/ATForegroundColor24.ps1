@@ -27,4 +27,10 @@ Class ATForegroundColor24 {
     [String]ToAnsiControlSequenceString() {
         Return [ATControlSequences]::GenerateFG24String($this.Color)
     }
+
+    Hidden Static [ATForegroundColor24]op_Implicit(
+        [TrueColor]$Color
+    ) {
+        Return [ATForegroundColor24]::new($Color)
+    }
 }

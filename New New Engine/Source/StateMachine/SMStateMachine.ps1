@@ -110,6 +110,10 @@ Class SMStateMachine {
         [SMState]$CurrentStateObject = $this.States[$this.CurrentState]
 
         If($null -NE $CurrentStateObject -AND $null -NE $CurrentStateObject.OnUpdate) {
+            If($null -NE $Context) {
+                $Context.References[[SMState]::ContextSelfState] = $CurrentStateObject
+            }
+
             $CurrentStateObject.OnUpdate.Invoke(@($Context))
         }
     }
@@ -141,6 +145,10 @@ Class SMStateMachine {
 
         # STEP 1: EXECUTE ONEXIT FOR THE CURRENT STATE
         If($null -NE $CurrentStateObj -AND $null -NE $CurrentStateObj.OnExit) {
+            If($null -NE $Context) {
+                $Context.References[[SMState]::ContextSelfState] = $CurrentStateObj
+            }
+
             $CurrentStateObj.OnExit.Invoke($Context)
         }
 
@@ -154,6 +162,10 @@ Class SMStateMachine {
 
         # STEP 4: EXECUTE ONENTER FOR THE NEW STATE
         If($null -NE $NextStateObj -AND $null -NE $NextStateObj.OnEnter) {
+            If($null -NE $Context) {
+                $Context.References[[SMState]::ContextSelfState] = $NextStateObj
+            }
+
             $NextStateObj.OnEnter.Invoke($Context)
         }
     }

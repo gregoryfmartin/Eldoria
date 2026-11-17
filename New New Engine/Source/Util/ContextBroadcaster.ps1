@@ -17,13 +17,11 @@ Set-StrictMode -Version Latest
 Class ContextBroadcaster {
     ContextBroadcaster() {}
 
-    Static [ScriptBlock]$StaticBroadcast = {
-        Param(
-            [String]$EventName,
-            [Object]$Sender,
-            [Context]$Context
-        )
-
+    Static [Void]StaticBroadcast(
+        [String]$EventName,
+        [Object]$Sender,
+        [Context]$Context
+    ) {
         $null = New-Event -SourceIdentifier $EventName -Sender $Sender -MessageData $Context
     }
 

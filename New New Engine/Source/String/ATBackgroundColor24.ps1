@@ -27,4 +27,10 @@ Class ATBackgroundColor24 {
     [String]ToAnsiControlSequenceString() {
         Return [ATControlSequences]::GenerateBG24String($this.Color)
     }
+
+    Hidden Static [ATBackgroundColor24]op_Implicit(
+        [TrueColor]$Color
+    ) {
+        Return [ATBackgroundColor24]::new($Color)
+    }
 }

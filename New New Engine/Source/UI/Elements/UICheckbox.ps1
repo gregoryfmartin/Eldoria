@@ -20,18 +20,22 @@ Class UICheckbox : UIBase {
     [ATCoordinates]$DrawCoordinates
 
     UICheckbox() : base() {
-        $this.State           = [UICheckboxState]::Unchecked
-        $this.DrawCoordinates = [ATCoordinates]::new(1, 1)
-        $this.Dirty           = $true
+        $this.State                  = [UICheckboxState]::Unchecked
+        $this.DrawCoordinates        = [ATCoordinates]::new(1, 1)
+        $this.Dirty                  = $true
+        $this.Behavior.CanHaveFocus  = $true
+        $this.Prefix.ForegroundColor = [ATForegroundColor24]::new([ColorLibrary]::UICheckboxInactiveColor)
         $this.SetupStates()
     }
 
     UICheckbox(
         [String]$LabelText
     ) : base() {
-        $this.Dirty           = $true
-        $this.State           = [UICheckboxState]::Unchecked
-        $this.DrawCoordinates = [ATCoordinates]::new(1, 1)
+        $this.Dirty                  = $true
+        $this.State                  = [UICheckboxState]::Unchecked
+        $this.DrawCoordinates        = [ATCoordinates]::new(1, 1)
+        $this.Behavior.CanHaveFocus  = $true
+        $this.Prefix.ForegroundColor = [ATForegroundColor24]::new([ColorLibrary]::UICheckboxInactiveColor)
         $this.SetUserData($LabelText)
         $this.SetupStates()
     }
@@ -40,9 +44,11 @@ Class UICheckbox : UIBase {
         [String]$LabelText,
         [ATCoordinates]$DrawCoordinates
     ) : base() {
-        $this.Dirty           = $true
-        $this.State           = [UICheckboxState]::Unchecked
-        $this.DrawCoordinates = $DrawCoordinates
+        $this.Dirty                  = $true
+        $this.State                  = [UICheckboxState]::Unchecked
+        $this.DrawCoordinates        = $DrawCoordinates
+        $this.Behavior.CanHaveFocus  = $true
+        $this.Prefix.ForegroundColor = [ATForegroundColor24]::new([ColorLibrary]::UICheckboxInactiveColor)
         $this.SetUserData($LabelText)
         $this.SetupStates()
     }
@@ -54,9 +60,9 @@ Class UICheckbox : UIBase {
                     [Context]$Context
                 )
 
-                [UICheckbox]$SelfElement = $Context.References[0]
+                [UICheckbox]$SelfElement = $Context.References[[SMUiElementStateMachine]::ContextSelfElement]
 
-                $SelfElement.Prefix.ForegroundColor = [ColorLibrary]::UICheckboxInactiveColor
+                $SelfElement.Prefix.ForegroundColor = [ATForegroundColor24]::new([ColorLibrary]::UICheckboxInactiveColor)
                 $SelfElement.Dirty                  = $true
             }
             'SMUiElementActive_OnEnter' = {
@@ -64,9 +70,9 @@ Class UICheckbox : UIBase {
                     [Context]$Context
                 )
 
-                [UICheckbox]$SelfElement = $Context.References[0]
+                [UICheckbox]$SelfElement = $Context.References[[SMUiElementStateMachine]::ContextSelfElement]
 
-                $SelfElement.Prefix.ForegroundColor = [ColorLibrary]::UICheckboxActive
+                $SelfElement.Prefix.ForegroundColor = [ATForegroundColor24]::new([ColorLibrary]::UICheckboxActive)
                 $SelfElement.Dirty                  = $true
             }
             'SMUiElementFocused_OnEnter' = {
@@ -74,12 +80,23 @@ Class UICheckbox : UIBase {
                     [Context]$Context
                 )
 
-                [UICheckbox]$SelfElement = $Context.References[0]
+                [UICheckbox]$SelfElement = $Context.References[[SMUiElementStateMachine]::ContextSelfElement]
 
-                $SelfElement.Prefix.Decorations = [ATDecoration]@{
+                $SelfElement.Prefix.ForegroundColor = [ATForegroundColor24]::new([ColorLibrary]::UICheckboxHasFocus)
+                $SelfElement.Prefix.Decorations     = [ATDecoration]@{
                     Italic = $true
                 }
-                $SelfElement.Dirty = $true
+                $SelfElement.Dirty                  = $true
+            }
+            'SMUiElementFocused_OnExit' = {
+                Param(
+                    [Context]$Context
+                )
+
+                [UICheckbox]$SelfElement = $Context.References[[SMUiElementStateMachine]::ContextSelfElement]
+
+                $SelfElement.Prefix.Decorations = [ATDecorationNone]::new()
+                $SelfElement.Dirty              = $true
             }
         })
     }
@@ -114,7 +131,7 @@ Class UICheckbox : UIBase {
                 $A.CompositeActual.Add(
                     [ATString]@{
                         Prefix = [ATStringPrefix]@{
-                            ForegroundColor = ($this.Behavior.Active -EQ $true) ? [ColorLibrary]::TextColor : [ColorLibrary]::UICheckboxInactiveColor
+                            ForegroundColor = ($this.IsActive() -EQ $true) ? [ColorLibrary]::TextColor : [ColorLibrary]::UICheckboxInactiveColor
                             Coordinates     = $this.DrawCoordinates
                         }
                         UserData   = "$([UICheckbox]::UnicodeBoxUnchecked) "
@@ -129,7 +146,7 @@ Class UICheckbox : UIBase {
                 $A.CompositeActual.Add(
                     [ATString]@{
                         Prefix = [ATStringPrefix]@{
-                            ForegroundColor = ($this.Behavior.Active -EQ $true) ? [ColorLibrary]::UICheckboxChecked : [ColorLibrary]::UICheckboxInactiveColor
+                            ForegroundColor = ($this.IsActive() -EQ $true) ? [ColorLibrary]::UICheckboxChecked : [ColorLibrary]::UICheckboxInactiveColor
                             Coordinates     = $this.DrawCoordinates
                         }
                         UserData   = "$([UICheckbox]::UnicodeBoxChecked) "
@@ -144,7 +161,7 @@ Class UICheckbox : UIBase {
                 $A.CompositeActual.Add(
                     [ATString]@{
                         Prefix = [ATStringPrefix]@{
-                            ForegroundColor = ($this.Behavior.Active -EQ $true) ? [ColorLibrary]::TextColor : [ColorLibrary]::UICheckboxInactiveColor
+                            ForegroundColor = ($this.IsActive() -EQ $true) ? [ColorLibrary]::TextColor : [ColorLibrary]::UICheckboxInactiveColor
                             Coordinates     = $this.DrawCoordinates
                         }
                         UserData   = "$([UICheckbox]::UnicodeBoxUnchecked) "
@@ -156,39 +173,16 @@ Class UICheckbox : UIBase {
             }
         }
 
-        If($this.Behavior.Active -EQ $true) {
-            If($this.Behavior.CanHaveFocus -EQ $true -AND $this.Behavior.HasFocus -EQ $true) {
-                $A.CompositeActual.Add(
-                    [ATString]@{
-                        Prefix = [ATStringPrefix]@{
-                            ForegroundColor = [ColorLibrary]::UICheckboxHasFocus
-                        }
-                        UserData   = "$($this.UserData)"
-                        UseATReset = $true
-                    }
-                )
-            } Else {
-                $A.CompositeActual.Add(
-                    [ATString]@{
-                        Prefix = [ATStringPrefix]@{
-                            ForegroundColor = [ColorLibrary]::TextColor
-                        }
-                        UserData   = "$($this.UserData)"
-                        UseATReset = $true
-                    }
-                )
-            }
-        } Else {
-            $A.CompositeActual.Add(
-                [ATString]@{
-                    Prefix = [ATStringPrefix]@{
-                        ForegroundColor = [ColorLibrary]::UICheckboxInactiveColor
-                    }
-                    UserData   = "$($this.UserData)"
-                    UseATReset = $true
+        $A.CompositeActual.Add(
+            [ATString]@{
+                Prefix = [ATStringPrefix]@{
+                    ForegroundColor = $this.Prefix.ForegroundColor
+                    Decorations     = $this.Prefix.Decorations
                 }
-            )
-        }
+                UserData   = "$($this.UserData)"
+                UseATReset = $true
+            }
+        )
 
         Return "$($A.ToAnsiControlSequenceString())"
     }

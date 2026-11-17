@@ -26,7 +26,7 @@ Class TIStringAnimator {
         $this.Timer             = 0.0
         $this.CurrentFrameIndex = 0
 
-        If($(Get-Variable -Name IsMacOS)) {
+        If($(Get-Variable -Name IsMacOS -ValueOnly -ErrorAction SilentlyContinue) -EQ $true) {
             $this.Mode = [TIStringMode]::KGP
         }
     }
@@ -41,7 +41,7 @@ Class TIStringAnimator {
         $this.Timer             = 0.0
         $this.CurrentFrameIndex = 0
 
-        If($(Get-Variable -Name IsMacOS)) {
+        If($(Get-Variable -Name IsMacOS -ValueOnly -ErrorAction SilentlyContinue) -EQ $true) {
             $this.Mode = [TIStringMode]::KGP
         }
     }
@@ -49,6 +49,10 @@ Class TIStringAnimator {
     [Void]Update(
         [Double]$Dt
     ) {
+        If($this.FrameDuration -LE 0.0 -OR $this.Frames.Length -EQ 0) {
+            Return
+        }
+
         $this.Timer += $Dt
         
         While($this.Timer -GE $this.FrameDuration) {

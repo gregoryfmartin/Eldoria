@@ -30,9 +30,9 @@ Class ClampableInt : IComparable {
         [Int]$Floor,
         [Int]$Ceiling
     ) {
-        $this.Value   = $Value
         $this.Floor   = $Floor
         $this.Ceiling = ($Ceiling -LE $Floor) ? ($Floor + 1) : $Ceiling
+        $this.SetValue($Value)
     }
     
     [Void]SetValue(
@@ -52,11 +52,7 @@ Class ClampableInt : IComparable {
     }
 
     [Int]GetHashCode() {
-        Return (
-            $this.Value.GetHashCode() -BXOR
-            $this.Floor.GetHashCode() -BXOR
-            $this.Ceiling.GetHashCode()
-        )
+        Return $this.Value.GetHashCode()
     }
 
     [Int]CompareTo(
@@ -137,7 +133,7 @@ Class ClampableInt : IComparable {
         [ClampableInt]$Right
     ) {
         Return [ClampableInt]::new(
-            [Math]::Clamp(($Left.Value / $Right.Value), $Left.Floor, $Left.Ceiling),
+            [Math]::Clamp([Int]($Left.Value / $Right.Value), $Left.Floor, $Left.Ceiling),
             $Left.Floor,
             $Left.Ceiling
         )

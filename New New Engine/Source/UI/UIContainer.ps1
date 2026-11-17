@@ -1,4 +1,4 @@
-using namespace System
+﻿using namespace System
 
 Set-StrictMode -Version Latest
 
@@ -60,7 +60,6 @@ Class UIContainer : UIBase {
     [Boolean]$UseTitle
     [Boolean]$TitleDirty
     [Boolean]$ComplexTitle
-    [Boolean]$Active
     [Boolean[]]$BorderDrawDirty
     [ATCoordinates]$LeftTop
     [ATCoordinates]$RightBottom
@@ -92,14 +91,16 @@ Class UIContainer : UIBase {
         $this.UseTitle             = $false
         $this.TitleDirty           = $false
         $this.ComplexTitle         = $false
-        $this.Active               = $false
         $this.TitleColor           = [ColorLibrary]::TextColor
         $this.CurrentWindowDesigns = [UIContainer]::WindowDesignRounded
 
         $this.Subscribe(@{
             'SMUiElementActive_OnEnter' = {
-                Param([Context]$Context)
-                [UIContainer]$Self = $Context.References[0]
+                Param(
+                    [Context]$Context
+                )
+
+                [UIContainer]$Self = $Context.References[[SMUiElementStateMachine]::ContextSelfElement]
                 $Self.BorderDrawColors = [TrueColor[]](
                     [ColorLibrary]::WindowBorderActiveColor,
                     [ColorLibrary]::WindowBorderActiveColor,
@@ -111,12 +112,14 @@ Class UIContainer : UIBase {
                     [ColorLibrary]::WindowBorderActiveColor
                 )
                 $Self.TitleColor = [ColorLibrary]::TextActiveColor
-                $Self.Active     = $true
                 $Self.SetAllDirty()
             }
             'SMUiElementInactive_OnEnter' = {
-                Param([Context]$Context)
-                [UIContainer]$Self = $Context.References[0]
+                Param(
+                    [Context]$Context
+                )
+
+                [UIContainer]$Self = $Context.References[[SMUiElementStateMachine]::ContextSelfElement]
                 $Self.BorderDrawColors = [TrueColor[]](
                     [ColorLibrary]::WindowBorderInactiveColor,
                     [ColorLibrary]::WindowBorderInactiveColor,
@@ -128,7 +131,6 @@ Class UIContainer : UIBase {
                     [ColorLibrary]::WindowBorderInactiveColor
                 )
                 $Self.TitleColor = [ColorLibrary]::TextInactiveColor
-                $Self.Active     = $false
                 $Self.SetAllDirty()
             }
         })
@@ -162,47 +164,10 @@ Class UIContainer : UIBase {
         }
     }
 
-    [Void]Activate(
-        [Context]$Context
-    ) {
-        ([UIBase]$this).Activate([Context]::new(@(
-            $this,
-            $Context
-        )))
-    }
-
-    [Void]Deactivate(
-        [Context]$Context
-    ) {
-        ([UIBase]$this).Deactivate([Context]::new(@(
-            $this,
-            $Context
-        )))
-    }
-
-    [Void]Update(
-        [Context]$Context
-    ) {
-        ([UIBase]$this).Update([Context]::new(@(
-            $this,
-            $Context
-        )))
-    }
-
-    [Void]ToggleActive(
-        [Context]$Context
-    ) {
-        If($this.BaseStateMachine.CurrentState -EQ [SMUiElementStateMachine]::StateActive) {
-            $this.Deactivate($Context)
-        } Else {
-            $this.Activate($Context)
-        }
-    }
-
     [Void]SetBorderColor(
         [TrueColor]$Color
     ) {
-        If($this.Active -EQ $true) {
+        If($this.IsActive() -EQ $true) {
             $this.BorderDrawColors = [TrueColor[]](
                 $Color,
                 $Color,
@@ -220,7 +185,7 @@ Class UIContainer : UIBase {
     [Void]SetBorderColors(
         [TrueColor[]]$Colors
     ) {
-        If($this.Active -EQ $true) {
+        If($this.IsActive() -EQ $true) {
             $this.BorderDrawColors = $Colors
             $this.SetAllDirty()
         }
@@ -308,9 +273,10 @@ Class UIContainer : UIBase {
                             Return "$($T)"
                         }
                     )
+                    UseATReset = $true
                 }
             ))
-            $this.BorderDrawDirty[[WindowBorderPartDirty]::Left] = $true
+            $this.BorderDrawDirty[[WindowBorderPartDirty]::Left] = $false
         }
 
         If($this.BorderDrawDirty[[WindowBorderPartDirty]::Right] -EQ $true) {
@@ -332,12 +298,16 @@ Class UIContainer : UIBase {
                             Return "$($T)"
                         }
                     )
+                    UseATReset = $true
                 }
             ))
             $this.BorderDrawDirty[[WindowBorderPartDirty]::Right] = $false
         }
 
-        Write-Host "$($BorderTop.ToAnsiControlSequenceString())$($BorderBottom.ToAnsiControlSequenceString())$($BorderLeft.ToAnsiControlSequenceString())$($BorderRight.ToAnsiControlSequenceString())"
+        [String]$BorderComposite = "$($BorderTop.ToAnsiControlSequenceString())$($BorderBottom.ToAnsiControlSequenceString())$($BorderLeft.ToAnsiControlSequenceString())$($BorderRight.ToAnsiControlSequenceString())"
+        If($BorderComposite.Length -GT 0) {
+            Write-Host $BorderComposite -NoNewline
+        }
 
         If($this.UseTitle -EQ $true) {
             If($this.TitleDirty -EQ $true) {
@@ -350,7 +320,7 @@ Class UIContainer : UIBase {
                     UseATReset = $true
                 }
 
-                Write-Host "$($ATTitle.ToAnsiControlSequenceString())"
+                Write-Host "$($ATTitle.ToAnsiControlSequenceString())" -NoNewline
                 $this.TitleDirty = $false
             }
         }

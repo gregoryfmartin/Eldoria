@@ -59,9 +59,9 @@ Class Janitor {
             $ContextBroadcaster.Broadcast(
                 [CustomEvents]::BadPSEdition,
                 $this,
-                @(
-                    $this
-                )
+                [Context]::new(@{
+                    Janitor = $this
+                })
             )
         }
     }
@@ -98,12 +98,10 @@ Class Janitor {
             $ContextBroadcaster.Broadcast(
                 [CustomEvents]::BufferWidthTooSmall,
                 $this,
-                [Context]::new(@(
-                    $this,
-                    [PSCustomObject]@{
-                        UserBufferWidth = [Console]::BufferWidth
-                    }
-                ))
+                [Context]::new(@{
+                    Janitor         = $this
+                    UserBufferWidth = [Console]::BufferWidth
+                })
             )
         }
     }
@@ -122,12 +120,10 @@ Class Janitor {
             $ContextBroadcaster.Broadcast(
                 [CustomEvents]::BufferHeightTooSmall,
                 $this,
-                [Context]::new(@(
-                    $this,
-                    [PSCustomObject]@{
-                        UserBufferHeight = [Console]::BufferHeight
-                    }
-                ))
+                [Context]::new(@{
+                    Janitor          = $this
+                    UserBufferHeight = [Console]::BufferHeight
+                })
             )
         }
     }
