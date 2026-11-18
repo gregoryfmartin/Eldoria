@@ -264,6 +264,28 @@ Class ColorLibrary {
     Static [TrueColor]$UITabBorderActive            = [ColorLibrary]::Ivory
     Static [TrueColor]$UITabBorderSelected          = [ColorLibrary]::AppleCyanLight
     Static [TrueColor]$UITabBorderHasFocus          = [ColorLibrary]::AppleYellowLight
+    Static [TrueColor]$BattleBorderActiveTurn       = [ColorLibrary]::AppleYellowLight
+    Static [TrueColor]$BattleBorderTargetHighlight  = [ColorLibrary]::AppleCyanLight
+    Static [TrueColor]$BattleBorderDefeated         = [ColorLibrary]::DarkSlateGrey
+    Static [TrueColor]$BattleHpSafe                 = [ColorLibrary]::AppleGreenLight
+    Static [TrueColor]$BattleHpCaution              = [ColorLibrary]::AppleYellowLight
+    Static [TrueColor]$BattleHpDanger               = [ColorLibrary]::AppleRedLight
+    Static [TrueColor]$BattleStatBuff               = [ColorLibrary]::AppleCyanLight
+    Static [TrueColor]$BattleStatDebuff             = [ColorLibrary]::ApplePurpleDark
+    Static [TrueColor]$ElementPhysical              = [ColorLibrary]::GhostWhite
+    Static [TrueColor]$ElementFire                  = [ColorLibrary]::AppleRedLight
+    Static [TrueColor]$ElementWater                 = [ColorLibrary]::AppleBlueLight
+    Static [TrueColor]$ElementEarth                 = [ColorLibrary]::AppleBrownLight
+    Static [TrueColor]$ElementWind                  = [ColorLibrary]::AppleGreenLight
+    Static [TrueColor]$ElementLight                 = [ColorLibrary]::AppleYellowLight
+    Static [TrueColor]$ElementDark                  = [ColorLibrary]::ApplePurpleDark
+    Static [TrueColor]$ElementIce                   = [ColorLibrary]::AppleCyanDark
+    Static [TrueColor]$ElementPoison                = [ColorLibrary]::AppleIndigoLight
+    Static [TrueColor]$ElementConfuse               = [ColorLibrary]::AppleTealLight
+    Static [TrueColor]$ElementSleep                 = [ColorLibrary]::LightSlateGrey
+    Static [TrueColor]$ElementAging                 = [ColorLibrary]::DarkKhaki
+    Static [TrueColor]$ElementHealing               = [ColorLibrary]::AppleMintLight
+    Static [TrueColor]$ElementAugment               = [ColorLibrary]::AppleOrangeLight
     Static [TrueColor]$Random                       = [TrueColor]::new(
         [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255)),
         [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255)),

@@ -44,6 +44,7 @@ Foreach($File in (Get-ChildItem "$($PSScriptRoot)/Source/Enums")) {
 . "$($DirStateMachine)/SMTransition.ps1"
 . "$($DirStateMachine)/SMStateMachine.ps1"
 . "$($DirStateMachine)/SMUiStateMachine.ps1"
+. "$($DirStateMachine)/SMBattleStateMachine.ps1"
 
 
 
@@ -105,6 +106,36 @@ Foreach($File in (Get-ChildItem "$($PSScriptRoot)/Source/Enums")) {
 
 ###############################################################################
 #
+# LOAD COMBAT & MAPPING SUPPORT
+#
+###############################################################################
+
+[String]$DirCombat  = "$($PSScriptRoot)/Source/Combat"
+[String]$DirMapping = "$($PSScriptRoot)/Source/Mapping"
+
+. "$($DirCombat)/EntityStat.ps1"
+. "$($DirCombat)/BattleAction.ps1"
+. "$($DirCombat)/BattleEquipment.ps1"
+. "$($DirCombat)/PlayerActionInventory.ps1"
+. "$($DirCombat)/PlayerItemInventory.ps1"
+. "$($DirCombat)/Entity.ps1"
+. "$($DirCombat)/PlayerEntity.ps1"
+. "$($DirCombat)/EnemyEntity.ps1"
+. "$($DirCombat)/BattleQueuedAction.ps1"
+. "$($DirCombat)/BattleActionResult.ps1"
+. "$($DirCombat)/BattleCalculator.ps1"
+. "$($DirCombat)/BattleCatalog.ps1"
+. "$($DirCombat)/BattleManager.ps1"
+. "$($DirMapping)/MapTile.ps1"
+
+[BattleCatalog]::EnemyImageDirectory = "$($PSScriptRoot)/Resources/ImageData/Enemies"
+
+
+
+
+
+###############################################################################
+#
 # LOAD UI SUPPORT
 #
 ###############################################################################
@@ -134,6 +165,11 @@ Foreach($File in (Get-ChildItem "$($PSScriptRoot)/Source/Enums")) {
 . "$($DirUi)/Elements/UITabGroup.ps1"
 . "$($DirUi)/UITabContainer.ps1"
 . "$($DirUi)/Panels/UICharacterStatusSummaryPanel.ps1"
+. "$($DirUi)/Panels/UIBattleEnemySquadPanel.ps1"
+. "$($DirUi)/Panels/UIBattleEnemyImagePanel.ps1"
+. "$($DirUi)/Panels/UIBattlePartyMemberPanel.ps1"
+. "$($DirUi)/Panels/UIBattleCommandPanel.ps1"
+. "$($DirUi)/Panels/UIBattleLogPanel.ps1"
 
 
 

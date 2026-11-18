@@ -8,35 +8,19 @@ Set-StrictMode -Version Latest
 
 ###############################################################################
 #
-# EQUIPMENTSLOT ENUMERATION
+# EQUIPMENT SLOT ENUMERATION
 #
-# DEFINES THE AVAILABLE EQUIPMENT SLOTS FOR A BATTLE ENTITY IN ELDORIA.
-# EACH SLOT REPRESENTS A LOCATION ON THE CHARACTER WHERE AN ITEM CAN BE EQUIPPED.
-# USED FOR INVENTORY MANAGEMENT, STAT CALCULATION, AND EQUIPMENT UI RENDERING.
+# DEFINES THE AVAILABLE EQUIPMENT SLOTS FOR AN ENTITY IN ELDORIA.
 #
 # SLOTS:
-#   - ARMOR    : MAIN BODY ARMOR
-#   - BOOTS    : FOOTWEAR
-#   - CAPE     : BACK SLOT FOR CAPES OR CLOAKS
-#   - GAUNTLETS: HAND/ARM PROTECTION
-#   - GREAVES  : LEG ARMOR
-#   - HELMET   : HEADGEAR
-#   - JEWELRYA : FIRST ACCESSORY SLOT (RINGS, AMULETS, ETC.)
-#   - JEWELRYB : SECOND ACCESSORY SLOT
-#   - PAULDRON : SHOULDER ARMOR
-#   - WEAPON   : MAIN HAND WEAPON
+#   - ARMOR     : MAIN BODY ARMOR
+#   - ACCESSORY1: FIRST ACCESSORY SLOT
+#   - ACCESSORY2: SECOND ACCESSORY SLOT
 #
 ###############################################################################
 
 Enum EquipmentSlot {
     Armor
-    Boots
-    Cape
-    Gauntlets
-    Greaves
-    Helmet
-    JewelryA
-    JewelryB
-    Pauldron
-    Weapon
+    Accessory1
+    Accessory2
 }
