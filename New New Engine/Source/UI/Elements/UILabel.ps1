@@ -133,7 +133,7 @@ Class UILabel : UIBase {
     }
 
     [String]ToAnsiControlSequenceString() {
-        If(-NOT ($this.DrawCoordinates -IS [ATCoordinatesNone])) {
+        If(($this.DrawCoordinates -IS [ATCoordinatesNone]) -EQ $false) {
             $this.Prefix.Coordinates = [ATCoordinates]::new($this.DrawCoordinates)
         }
 

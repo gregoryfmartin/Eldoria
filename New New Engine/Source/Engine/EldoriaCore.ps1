@@ -23,12 +23,13 @@ Class EldoriaCore : GameCore {
         $this.GameState.AddState([GSAnimatedSodaCanTestScreen]::new())
         $this.GameState.AddState([GSUiTestScreen]::new())
         $this.GameState.AddState([GSDialFaceplateTestScreen]::new())
+        $this.GameState.AddState([GSCommonElementsTestScreen]::new())
 
         $this.GameState.AddTransition(
             [SMTransition]::new(
                 'GSInit',
                 'Ready',
-                'GSDialFaceplateTestScreen'
+                'GSCommonElementsTestScreen'
             )
         )
     }   

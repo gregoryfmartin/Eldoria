@@ -1,4 +1,5 @@
 using namespace System
+using namespace System.Collections.Generic
 
 Set-StrictMode -Version Latest
 
@@ -31,7 +32,160 @@ Class UIPanel : UIContainer {
         [Hashtable]$UiElementListing
     ) : base() {
         $this.ActiveIndex      = 0
-        $this.UiElementListing = $UiElementListing
+        $this.UiElementListing = ($null -EQ $UiElementListing) ? @{} : $UiElementListing
+    }
+
+    [List[Int]]GetSortedElementKeys() {
+        [List[Int]]$Keys = [List[Int]]::new()
+
+        Foreach($Key in $this.UiElementListing.Keys) {
+            $Keys.Add([Int]$Key)
+        }
+
+        $Keys.Sort()
+
+        Return $Keys
+    }
+
+    [List[Int]]GetFocusableElementKeys() {
+        [List[Int]]$FocusableKeys = [List[Int]]::new()
+
+        Foreach($Key in $this.GetSortedElementKeys()) {
+            [UIBase]$Element = $this.UiElementListing[$Key] -AS [UIBase]
+
+            If(($null -NE $Element) -AND ($null -NE $Element.Behavior) -AND ($Element.Behavior.CanHaveFocus -EQ $true)) {
+                $FocusableKeys.Add($Key)
+            }
+        }
+
+        Return $FocusableKeys
+    }
+
+    [UIBase]GetFocusedElement() {
+        Foreach($Key in $this.GetSortedElementKeys()) {
+            [UIBase]$Child = $this.UiElementListing[$Key] -AS [UIBase]
+
+            If(($null -NE $Child) -AND ($Child.IsFocused() -EQ $true)) {
+                Return $Child
+            }
+        }
+
+        Return $null
+    }
+
+    [Void]FocusElementByKey(
+        [Int]$Key,
+        [Context]$Context
+    ) {
+        Foreach($ChildKey in $this.GetSortedElementKeys()) {
+            [UIBase]$Child = $this.UiElementListing[$ChildKey] -AS [UIBase]
+
+            If(($null -NE $Child) -AND ($ChildKey -NE $Key) -AND ($Child.IsFocused() -EQ $true)) {
+                $Child.Unfocus($Context)
+            }
+        }
+
+        $this.ActiveIndex = $Key
+
+        If($this.UiElementListing.ContainsKey($Key) -EQ $true) {
+            [UIBase]$Target = $this.UiElementListing[$Key] -AS [UIBase]
+
+            If($null -NE $Target) {
+                If(($this.IsActive() -EQ $true) -AND ($Target.IsActive() -EQ $false)) {
+                    $Target.Activate($Context)
+                }
+
+                If(($Target.IsActive() -EQ $true) -AND ($Target.Behavior.CanHaveFocus -EQ $true) -AND ($Target.IsFocused() -EQ $false)) {
+                    $Target.Focus($Context)
+                }
+            }
+        }
+    }
+
+    [Void]FocusFirst(
+        [Context]$Context
+    ) {
+        [List[Int]]$FocusableKeys = $this.GetFocusableElementKeys()
+
+        If($FocusableKeys.Count -GT 0) {
+            $this.FocusElementByKey($FocusableKeys[0], $Context)
+        }
+    }
+
+    [Void]FocusNext(
+        [Context]$Context
+    ) {
+        [List[Int]]$FocusableKeys = $this.GetFocusableElementKeys()
+
+        If($FocusableKeys.Count -EQ 0) {
+            Return
+        }
+
+        [Int]$CurrentPos = $FocusableKeys.IndexOf($this.ActiveIndex)
+        [Int]$NextPos    = ($CurrentPos -LT 0) ? 0 : (($CurrentPos + 1) % $FocusableKeys.Count)
+
+        $this.FocusElementByKey($FocusableKeys[$NextPos], $Context)
+    }
+
+    [Void]FocusPrevious(
+        [Context]$Context
+    ) {
+        [List[Int]]$FocusableKeys = $this.GetFocusableElementKeys()
+
+        If($FocusableKeys.Count -EQ 0) {
+            Return
+        }
+
+        [Int]$CurrentPos = $FocusableKeys.IndexOf($this.ActiveIndex)
+        [Int]$PrevPos    = ($CurrentPos -LE 0) ? ($FocusableKeys.Count - 1) : ($CurrentPos - 1)
+
+        $this.FocusElementByKey($FocusableKeys[$PrevPos], $Context)
+    }
+
+    [Void]SelectRadioGroupMember(
+        [UIRadioButton]$SelectedRadio
+    ) {
+        If($null -EQ $SelectedRadio) {
+            Return
+        }
+
+        $SelectedRadio.Select()
+
+        [String]$GroupId = $SelectedRadio.Behavior.GroupIdentifier
+
+        If(($null -NE $GroupId) -AND ($GroupId.Length -GT 0)) {
+            Foreach($Element in $this.UiElementListing.Values) {
+                If($Element -IS [UIRadioButton]) {
+                    [UIRadioButton]$Peer = $Element -AS [UIRadioButton]
+
+                    If(($Peer.Behavior.GroupIdentifier -EQ $GroupId) -AND ([Object]::ReferenceEquals($Peer, $SelectedRadio) -EQ $false)) {
+                        $Peer.Deselect()
+                    }
+                }
+            }
+        }
+    }
+
+    [UIRadioButton]GetSelectedRadioGroupMember(
+        [String]$GroupIdentifier
+    ) {
+        If(($null -EQ $GroupIdentifier) -OR ($GroupIdentifier.Length -EQ 0)) {
+            Return $null
+        }
+
+        Foreach($Key in $this.GetSortedElementKeys()) {
+            [Object]$Element = $this.UiElementListing[$Key]
+
+            If($Element -IS [UIRadioButton]) {
+                [UIRadioButton]$Radio = $Element -AS [UIRadioButton]
+
+                If(($Radio.Behavior.GroupIdentifier -EQ $GroupIdentifier) -AND ($Radio.State -EQ [UIRadioButtonState]::Selected)) {
+                    Return $Radio
+                }
+            }
+        }
+
+        Return $null
     }
 
     [Void]Update(
@@ -40,20 +194,30 @@ Class UIPanel : UIContainer {
         ([UIContainer]$this).Update($Context)
 
         If($this.IsActive() -EQ $true) {
-            Foreach($UiElement in $this.UiElementListing.GetEnumerator()) {
-                $UiElement.Value.Update($Context)
+            Foreach($Key in $this.GetSortedElementKeys()) {
+                [UIBase]$UiElement = $this.UiElementListing[$Key] -AS [UIBase]
+
+                If($null -NE $UiElement) {
+                    $UiElement.Update($Context)
+                }
             }
         }
     }
 
     [Void]Draw() {
-        ([UIContainer]$this).Draw()
-        
-        If($this.IsActive() -EQ $true) {
-            Foreach($UiElement in $this.UiElementListing.GetEnumerator()) {
-                $UiElement.Value.Draw()
+        If($this.Width -GE 1) {
+            ([UIContainer]$this).Draw()
+        }
+
+        Foreach($Key in $this.GetSortedElementKeys()) {
+            [UIBase]$UiElement = $this.UiElementListing[$Key] -AS [UIBase]
+
+            If($null -NE $UiElement) {
+                $UiElement.Draw()
             }
         }
+
+        $this.Dirty = $false
     }
 
     [Void]Activate(
@@ -61,8 +225,12 @@ Class UIPanel : UIContainer {
     ) {
         ([UIContainer]$this).Activate($Context)
 
-        Foreach($UiElement in $this.UiElementListing.GetEnumerator()) {
-            $UiElement.Value.Activate($Context)
+        Foreach($Key in $this.GetSortedElementKeys()) {
+            [UIBase]$UiElement = $this.UiElementListing[$Key] -AS [UIBase]
+
+            If($null -NE $UiElement) {
+                $UiElement.Activate($Context)
+            }
         }
     }
 
@@ -71,8 +239,12 @@ Class UIPanel : UIContainer {
     ) {
         ([UIContainer]$this).Deactivate($Context)
 
-        Foreach($UiElement in $this.UiElementListing.GetEnumerator()) {
-            $UiElement.Value.Deactivate($Context)
+        Foreach($Key in $this.GetSortedElementKeys()) {
+            [UIBase]$UiElement = $this.UiElementListing[$Key] -AS [UIBase]
+
+            If($null -NE $UiElement) {
+                $UiElement.Deactivate($Context)
+            }
         }
     }
 }
