@@ -188,6 +188,48 @@ Class UIPanel : UIContainer {
         Return $null
     }
 
+    [Void]SetAllElementsDirty() {
+        $this.Dirty = $true
+
+        Foreach($Key in $this.GetSortedElementKeys()) {
+            [UIBase]$UiElement = $this.UiElementListing[$Key] -AS [UIBase]
+
+            If($null -EQ $UiElement) {
+                Continue
+            }
+
+            If($UiElement -IS [UIList]) {
+                [UIList]$ListElement = $UiElement -AS [UIList]
+
+                Foreach($ListItem in $ListElement.Items) {
+                    $ListItem.Dirty = $true
+                }
+
+                $ListElement.Dirty = $true
+            } Elseif($UiElement -IS [UINumberSpinner]) {
+                [UINumberSpinner]$SpinnerElement = $UiElement -AS [UINumberSpinner]
+                $SpinnerElement.LeftChevron.Dirty  = $true
+                $SpinnerElement.RightChevron.Dirty = $true
+                $SpinnerElement.Dirty              = $true
+            } Elseif($UiElement -IS [UIDialFaceplate]) {
+                [UIDialFaceplate]$DialElement = $UiElement -AS [UIDialFaceplate]
+
+                Foreach($Digit in $DialElement.Digits) {
+                    $Digit.Dirty = $true
+                }
+
+                $DialElement.Dirty = $true
+            } Elseif($UiElement -IS [UIPanel]) {
+                ($UiElement -AS [UIPanel]).SetAllElementsDirty()
+            } Elseif($UiElement -IS [UIContainer]) {
+                ($UiElement -AS [UIContainer]).SetAllDirty()
+                $UiElement.Dirty = $true
+            } Else {
+                $UiElement.Dirty = $true
+            }
+        }
+    }
+
     [Void]Update(
         [Context]$Context
     ) {
@@ -223,12 +265,14 @@ Class UIPanel : UIContainer {
     [Void]Activate(
         [Context]$Context
     ) {
-        ([UIContainer]$this).Activate($Context)
+        If($this.IsActive() -EQ $false) {
+            ([UIContainer]$this).Activate($Context)
+        }
 
         Foreach($Key in $this.GetSortedElementKeys()) {
             [UIBase]$UiElement = $this.UiElementListing[$Key] -AS [UIBase]
 
-            If($null -NE $UiElement) {
+            If(($null -NE $UiElement) -AND ($UiElement.IsActive() -EQ $false)) {
                 $UiElement.Activate($Context)
             }
         }
@@ -237,12 +281,14 @@ Class UIPanel : UIContainer {
     [Void]Deactivate(
         [Context]$Context
     ) {
-        ([UIContainer]$this).Deactivate($Context)
+        If($this.IsActive() -EQ $true) {
+            ([UIContainer]$this).Deactivate($Context)
+        }
 
         Foreach($Key in $this.GetSortedElementKeys()) {
             [UIBase]$UiElement = $this.UiElementListing[$Key] -AS [UIBase]
 
-            If($null -NE $UiElement) {
+            If(($null -NE $UiElement) -AND ($UiElement.IsActive() -EQ $true)) {
                 $UiElement.Deactivate($Context)
             }
         }

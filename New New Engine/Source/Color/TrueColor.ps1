@@ -257,6 +257,13 @@ Class ColorLibrary {
     Static [TrueColor]$UIProgressBarInactive        = [ColorLibrary]::DarkSlateGrey
     Static [TrueColor]$UIProgressBarBorder          = [ColorLibrary]::GhostWhite
     Static [TrueColor]$UIProgressBarText            = [ColorLibrary]::GhostWhite
+    Static [TrueColor]$UITabActive                  = [ColorLibrary]::GhostWhite
+    Static [TrueColor]$UITabInactive                = [ColorLibrary]::DarkSlateGrey
+    Static [TrueColor]$UITabSelected                = [ColorLibrary]::AppleYellowLight
+    Static [TrueColor]$UITabHasFocus                = [ColorLibrary]::AppleMintLight
+    Static [TrueColor]$UITabBorderActive            = [ColorLibrary]::Ivory
+    Static [TrueColor]$UITabBorderSelected          = [ColorLibrary]::AppleCyanLight
+    Static [TrueColor]$UITabBorderHasFocus          = [ColorLibrary]::AppleYellowLight
     Static [TrueColor]$Random                       = [TrueColor]::new(
         [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255)),
         [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255)),

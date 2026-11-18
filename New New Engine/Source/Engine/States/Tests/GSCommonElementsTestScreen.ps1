@@ -11,14 +11,18 @@ Set-StrictMode -Version Latest
 #
 # GS COMMON ELEMENTS TEST SCREEN
 #
-# DEDICATED TEST STATE EXERCISING UIPANEL FOCUS FLOW AND COMMON UI CONTROLS
-# (UILABEL, UITEXTINPUT, UIRADIOBUTTON, UINUMBERSPINNER, UIPROGRESSBAR, UILIST,
-# UIMENU, AND UIBUTTON).
+# DEDICATED TEST STATE EXERCISING UITABCONTAINER, UITABGROUP, UITAB, AND ALL
+# COMMON UI CONTROLS (UILABEL, UITEXTINPUT, UIRADIOBUTTON, UINUMBERSPINNER,
+# UIPROGRESSBAR, UILIST, UIMENU, AND UIBUTTON).
 #
 ###############################################################################
 
 Class GSCommonElementsTestScreen : SMState {
-    [UIPanel]$TestPanel
+    [UITabContainer]$TabContainer
+    [UIPanel]$CharacterPagePanel
+    [UIPanel]$StatsPagePanel
+    [UIPanel]$InventoryPagePanel
+    [UIPanel]$FooterPanel
     [ClampableInt]$StatValue
     [UILabel]$StatusLabel
     [UITextInput]$NameInput
@@ -34,20 +38,25 @@ Class GSCommonElementsTestScreen : SMState {
     GSCommonElementsTestScreen() : base('GSCommonElementsTestScreen') {
         [GSCommonElementsTestScreen]$Screen = $this
 
-        $this.StatValue             = [ClampableInt]::new(50, 0, 100)
-        $this.TestPanel             = [UIPanel]::new()
-        $this.TestPanel.LeftTop     = [ATCoordinates]::new(2, 3)
-        $this.TestPanel.RightBottom = [ATCoordinates]::new(24, 79)
+        $this.StatValue          = [ClampableInt]::new(50, 0, 100)
+        $this.CharacterPagePanel = [UIPanel]::new()
+        $this.StatsPagePanel     = [UIPanel]::new()
+        $this.InventoryPagePanel = [UIPanel]::new()
+        $this.FooterPanel        = [UIPanel]::new()
+        $this.TabContainer       = [UITabContainer]::new(
+            [ATCoordinates]::new(2, 3),
+            [ATCoordinates]::new(19, 79),
+            [UITabAlignment]::Top
+        )
 
-        $this.TestPanel.UpdateDimensions()
-        $this.TestPanel.SetupTitle(
-            'Common Elements Test',
+        $this.TabContainer.SetupTitle(
+            'Common Elements',
             [ColorLibrary]::TextColor
         )
 
         $this.NameInput = [UITextInput]::new(
             'Enter name',
-            [ATCoordinates]::new(4, 18),
+            [ATCoordinates]::new(5, 19),
             12,
             ''
         )
@@ -68,19 +77,19 @@ Class GSCommonElementsTestScreen : SMState {
 
         $this.ClassWarriorRadio = [UIRadioButton]::new(
             'Warrior',
-            [ATCoordinates]::new(6, 18),
+            [ATCoordinates]::new(7, 19),
             'ClassGroup',
             $true
         )
         $this.ClassMageRadio = [UIRadioButton]::new(
             'Mage',
-            [ATCoordinates]::new(6, 30),
+            [ATCoordinates]::new(7, 31),
             'ClassGroup',
             $false
         )
         $this.ClassRogueRadio = [UIRadioButton]::new(
             'Rogue',
-            [ATCoordinates]::new(6, 40),
+            [ATCoordinates]::new(7, 41),
             'ClassGroup',
             $false
         )
@@ -97,8 +106,30 @@ Class GSCommonElementsTestScreen : SMState {
         $this.ClassMageRadio.OnSelect    = $OnClassSelected
         $this.ClassRogueRadio.OnSelect   = $OnClassSelected
 
+        $this.ConfirmButton = [UIButton]::new(
+            'Confirm Selection',
+            [ATCoordinates]::new(12, 6),
+            {
+                Param(
+                    [Context]$ActionContext
+                )
+
+                $Screen.UpdateStatus('Confirmed')
+            }.GetNewClosure()
+        )
+
+        $this.CharacterPagePanel.UiElementListing[0] = [UILabel]::new('Name      :', [ATCoordinates]::new(5, 6), [ColorLibrary]::TextColor)
+        $this.CharacterPagePanel.UiElementListing[1] = $this.NameInput
+        $this.CharacterPagePanel.UiElementListing[2] = [UILabel]::new('Class     :', [ATCoordinates]::new(7, 6), [ColorLibrary]::TextColor)
+        $this.CharacterPagePanel.UiElementListing[3] = $this.ClassWarriorRadio
+        $this.CharacterPagePanel.UiElementListing[4] = $this.ClassMageRadio
+        $this.CharacterPagePanel.UiElementListing[5] = $this.ClassRogueRadio
+        $this.CharacterPagePanel.UiElementListing[6] = [UILabel]::new('Hint      :', [ATCoordinates]::new(9, 6), [ColorLibrary]::TextColor)
+        $this.CharacterPagePanel.UiElementListing[7] = [UILabel]::new('Tab cycles controls; Left/Right on tabs switches pages.', [ATCoordinates]::new(9, 19), [ColorLibrary]::TextColor)
+        $this.CharacterPagePanel.UiElementListing[8] = $this.ConfirmButton
+
         $this.StatSpinner = [UINumberSpinner]::new(
-            [ATCoordinates]::new(8, 18),
+            [ATCoordinates]::new(5, 19),
             $this.StatValue,
             5
         )
@@ -111,15 +142,21 @@ Class GSCommonElementsTestScreen : SMState {
         }.GetNewClosure()
 
         $this.StatProgressBar = [UIProgressBar]::new(
-            [ATCoordinates]::new(8, 28),
+            [ATCoordinates]::new(5, 29),
             $this.StatValue,
             20,
             $true,
             [ColorLibrary]::UIProgressBarFilled
         )
 
+        $this.StatsPagePanel.UiElementListing[0] = [UILabel]::new('Power     :', [ATCoordinates]::new(5, 6), [ColorLibrary]::TextColor)
+        $this.StatsPagePanel.UiElementListing[1] = $this.StatSpinner
+        $this.StatsPagePanel.UiElementListing[2] = $this.StatProgressBar
+        $this.StatsPagePanel.UiElementListing[3] = [UILabel]::new('Tip       :', [ATCoordinates]::new(8, 6), [ColorLibrary]::TextColor)
+        $this.StatsPagePanel.UiElementListing[4] = [UILabel]::new('Focus the spinner and use Left/Right arrows (+/-5).', [ATCoordinates]::new(8, 19), [ColorLibrary]::TextColor)
+
         $this.ItemList = [UIList]::new(
-            [ATCoordinates]::new(11, 5),
+            [ATCoordinates]::new(6, 6),
             @('Health Potion', 'Mana Elixir', 'Iron Shield', 'Silver Key', 'Torch'),
             4
         )
@@ -184,46 +221,29 @@ Class GSCommonElementsTestScreen : SMState {
         )
 
         $this.ActionMenu = [UIMenu]::new(
-            [ATCoordinates]::new(11, 38),
+            [ATCoordinates]::new(6, 38),
             $MenuEntries
         )
 
-        $this.ConfirmButton = [UIButton]::new(
-            'Confirm Selection',
-            [ATCoordinates]::new(17, 5),
-            {
-                Param(
-                    [Context]$ActionContext
-                )
+        $this.InventoryPagePanel.UiElementListing[0] = [UILabel]::new('Inventory :', [ATCoordinates]::new(5, 6), [ColorLibrary]::TextColor)
+        $this.InventoryPagePanel.UiElementListing[1] = $this.ItemList
+        $this.InventoryPagePanel.UiElementListing[2] = [UILabel]::new('Actions   :', [ATCoordinates]::new(5, 38), [ColorLibrary]::TextColor)
+        $this.InventoryPagePanel.UiElementListing[3] = $this.ActionMenu
 
-                $Screen.UpdateStatus('Confirmed')
-            }.GetNewClosure()
-        )
+        $this.TabContainer.AddTab('Character', $this.CharacterPagePanel) | Out-Null
+        $this.TabContainer.AddTab('Stats', $this.StatsPagePanel)         | Out-Null
+        $this.TabContainer.AddTab('Inventory', $this.InventoryPagePanel) | Out-Null
 
         $this.StatusLabel = [UILabel]::new(
             '',
-            [ATCoordinates]::new(19, 18),
+            [ATCoordinates]::new(21, 18),
             [ColorLibrary]::AppleCyanLight
         )
 
-        $this.TestPanel.UiElementListing[0]  = [UILabel]::new('Name      :', [ATCoordinates]::new(4, 5), [ColorLibrary]::TextColor)
-        $this.TestPanel.UiElementListing[1]  = $this.NameInput
-        $this.TestPanel.UiElementListing[2]  = [UILabel]::new('Class     :', [ATCoordinates]::new(6, 5), [ColorLibrary]::TextColor)
-        $this.TestPanel.UiElementListing[3]  = $this.ClassWarriorRadio
-        $this.TestPanel.UiElementListing[4]  = $this.ClassMageRadio
-        $this.TestPanel.UiElementListing[5]  = $this.ClassRogueRadio
-        $this.TestPanel.UiElementListing[6]  = [UILabel]::new('Power     :', [ATCoordinates]::new(8, 5), [ColorLibrary]::TextColor)
-        $this.TestPanel.UiElementListing[7]  = $this.StatSpinner
-        $this.TestPanel.UiElementListing[8]  = $this.StatProgressBar
-        $this.TestPanel.UiElementListing[9]  = [UILabel]::new('Inventory :', [ATCoordinates]::new(10, 5), [ColorLibrary]::TextColor)
-        $this.TestPanel.UiElementListing[10] = $this.ItemList
-        $this.TestPanel.UiElementListing[11] = [UILabel]::new('Actions   :', [ATCoordinates]::new(10, 38), [ColorLibrary]::TextColor)
-        $this.TestPanel.UiElementListing[12] = $this.ActionMenu
-        $this.TestPanel.UiElementListing[13] = $this.ConfirmButton
-        $this.TestPanel.UiElementListing[14] = [UILabel]::new('Status    :', [ATCoordinates]::new(19, 5), [ColorLibrary]::TextColor)
-        $this.TestPanel.UiElementListing[15] = $this.StatusLabel
-        $this.TestPanel.UiElementListing[16] = [UILabel]::new('[Tab/Shift+Tab] Focus  [Space/Enter] Activate  [Arrows] Nav/Adj', [ATCoordinates]::new(21, 5), [ColorLibrary]::TextColor)
-        $this.TestPanel.UiElementListing[17] = [UILabel]::new('[F1] Toggle Panel Active/Inactive', [ATCoordinates]::new(22, 5), [ColorLibrary]::TextColor)
+        $this.FooterPanel.UiElementListing[0] = [UILabel]::new('Status    :', [ATCoordinates]::new(21, 5), [ColorLibrary]::TextColor)
+        $this.FooterPanel.UiElementListing[1] = $this.StatusLabel
+        $this.FooterPanel.UiElementListing[2] = [UILabel]::new('[Tab/Shift+Tab] Focus  [Left/Right on Tabs] Switch Tab  [Space/Enter] Act', [ATCoordinates]::new(22, 5), [ColorLibrary]::TextColor)
+        $this.FooterPanel.UiElementListing[3] = [UILabel]::new('[F1] Toggle Active/Inactive  [F2] Toggle Top/Bottom Tabs', [ATCoordinates]::new(23, 5), [ColorLibrary]::TextColor)
 
         $this.UpdateStatus('Ready')
 
@@ -242,8 +262,9 @@ Class GSCommonElementsTestScreen : SMState {
                 Clear-Host
             }
 
-            $SelfState.TestPanel.Activate($Context)
-            $SelfState.TestPanel.FocusFirst($Context)
+            $SelfState.TabContainer.Activate($Context)
+            $SelfState.FooterPanel.Activate($Context)
+            $SelfState.TabContainer.FocusFirst($Context)
         }
 
         $this.OnExit = {
@@ -272,13 +293,15 @@ Class GSCommonElementsTestScreen : SMState {
             If($null -NE $KeysPressed) {
                 Foreach($KeyInfo in $KeysPressed) {
                     If($KeyInfo.Key -EQ [ConsoleKey]::F1) {
-                        $SelfState.TogglePanelActive($Context)
+                        $SelfState.ToggleContainerActive($Context)
+                    } Elseif($KeyInfo.Key -EQ [ConsoleKey]::F2) {
+                        $SelfState.ToggleTabAlignment()
                     } Elseif($KeyInfo.Key -EQ [ConsoleKey]::Tab) {
-                        If($SelfState.TestPanel.IsActive() -EQ $true) {
+                        If($SelfState.TabContainer.IsActive() -EQ $true) {
                             If(($KeyInfo.Modifiers -BAND [ConsoleModifiers]::Shift) -EQ [ConsoleModifiers]::Shift) {
-                                $SelfState.TestPanel.FocusPrevious($Context)
+                                $SelfState.TabContainer.FocusPrevious($Context)
                             } Else {
-                                $SelfState.TestPanel.FocusNext($Context)
+                                $SelfState.TabContainer.FocusNext($Context)
                             }
                         }
                     } Else {
@@ -289,41 +312,43 @@ Class GSCommonElementsTestScreen : SMState {
                 $Context.References[[SMState]::ContextKeysPressed] = $PanelKeys
             }
 
-            $SelfState.TestPanel.Update($Context)
+            $SelfState.TabContainer.Update($Context)
+            $SelfState.FooterPanel.Update($Context)
 
             If($null -NE $KeysPressed) {
                 $Context.References[[SMState]::ContextKeysPressed] = $KeysPressed
             }
 
             Write-Host "$([ATControlSequences]::DrawOptimizeOn)" -NoNewline
-            $SelfState.TestPanel.Draw()
+            $SelfState.TabContainer.Draw()
+            $SelfState.FooterPanel.Draw()
             Write-Host "$([ATControlSequences]::DrawOptimizeOff)" -NoNewline
         }
     }
 
-    [Void]TogglePanelActive(
+    [Void]ToggleContainerActive(
         [Context]$Context
     ) {
-        $this.TestPanel.ToggleActive($Context)
+        $this.TabContainer.ToggleActive($Context)
 
-        If($this.TestPanel.IsActive() -EQ $true) {
-            [List[Int]]$FocusableKeys = $this.TestPanel.GetFocusableElementKeys()
-
-            If($FocusableKeys.Contains($this.TestPanel.ActiveIndex) -EQ $true) {
-                $this.TestPanel.FocusElementByKey($this.TestPanel.ActiveIndex, $Context)
-            } Else {
-                $this.TestPanel.FocusFirst($Context)
-            }
-
+        If($this.TabContainer.IsActive() -EQ $true) {
+            $this.TabContainer.FocusFirst($Context)
             $this.UpdateStatus('Active')
         } Else {
-            $this.StatusLabel.SetText('Panel Inactive (Press F1 to Resume)')
+            $this.StatusLabel.SetText('TabContainer Inactive (Press F1 to Resume)')
         }
+    }
+
+    [Void]ToggleTabAlignment() {
+        [UITabAlignment]$NextAlignment = ($this.TabContainer.TabAlignment -EQ [UITabAlignment]::Top) ? [UITabAlignment]::Bottom : [UITabAlignment]::Top
+
+        $this.TabContainer.SetTabAlignment($NextAlignment)
+        $this.UpdateStatus("Align $($NextAlignment)")
     }
 
     [Void]ResetDefaults() {
         $this.NameInput.SetText('')
-        $this.TestPanel.SelectRadioGroupMember($this.ClassWarriorRadio)
+        $this.CharacterPagePanel.SelectRadioGroupMember($this.ClassWarriorRadio)
         $this.StatSpinner.SetValue(50)
         $this.StatProgressBar.SetValue($this.StatValue.Value)
         $this.ItemList.SelectIndex(0)
@@ -334,10 +359,12 @@ Class GSCommonElementsTestScreen : SMState {
         [String]$EventSource
     ) {
         [String]$HeroName        = ($this.NameInput.Text.Length -GT 0) ? $this.NameInput.Text : '(none)'
-        [UIRadioButton]$ClassBtn = $this.TestPanel.GetSelectedRadioGroupMember('ClassGroup')
+        [UIRadioButton]$ClassBtn = $this.CharacterPagePanel.GetSelectedRadioGroupMember('ClassGroup')
         [String]$SelectedClass   = ($null -NE $ClassBtn) ? $ClassBtn.UserData : 'None'
         [String]$SelectedItem    = $this.ItemList.GetSelectedLabel()
-        [String]$SummaryText     = "$($EventSource) | $($HeroName) | $($SelectedClass) | P:$($this.StatValue.Value) | $($SelectedItem)"
+        [UITab]$ActiveTab        = $this.TabContainer.TabGroup.GetSelectedTab()
+        [String]$ActiveTabName   = ($null -NE $ActiveTab) ? $ActiveTab.LabelText : 'None'
+        [String]$SummaryText     = "$($EventSource) | [$($ActiveTabName)] | $($HeroName) | $($SelectedClass) | P:$($this.StatValue.Value) | $($SelectedItem)"
 
         $this.StatusLabel.SetText($SummaryText)
     }

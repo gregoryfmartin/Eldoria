@@ -130,6 +130,9 @@ Foreach($File in (Get-ChildItem "$($PSScriptRoot)/Source/Enums")) {
 . "$($DirUi)/Elements/UINumberSpinner.ps1"
 . "$($DirUi)/Elements/UIProgressBar.ps1"
 . "$($DirUi)/UIPanel.ps1"
+. "$($DirUi)/Elements/UITab.ps1"
+. "$($DirUi)/Elements/UITabGroup.ps1"
+. "$($DirUi)/UITabContainer.ps1"
 . "$($DirUi)/Panels/UICharacterStatusSummaryPanel.ps1"
 
 
