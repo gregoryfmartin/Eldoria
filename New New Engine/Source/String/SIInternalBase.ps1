@@ -1,4 +1,5 @@
 using namespace System
+using namespace System.Collections
 
 Set-StrictMode -Version Latest
 
@@ -10,7 +11,8 @@ Set-StrictMode -Version Latest
 #
 # SI INTERNAL BASE
 #
-# A SPECIALIZATION OF SCENE IMAGE THAT ADDS COLOR MAP DATA.
+# A SPECIALIZATION OF SCENE IMAGE THAT LOADS COLOR MAP DATA FROM JSON OR
+# DIRECT COLOR ARRAYS.
 #
 ###############################################################################
 
@@ -18,43 +20,88 @@ Class SIInternalBase : SceneImage {
     [ATBackgroundColor24[]]$ColorMap
 
     SIInternalBase() : base() {
-        $this.ColorMap = New-Object 'ATBackgroundColor24[]' ([Int32](([Int32]([SceneImage]::Width)) * ([Int32]([SceneImage]::Height))))
+        $this.ColorMap = New-Object 'ATBackgroundColor24[]' ([Int32]([SceneImage]::Width * [SceneImage]::Height))
     }
 
     SIInternalBase(
         [String]$JsonConfigPath
     ) : base() {
-        [Hashtable]$JsonData = @{}
-        $this.ColorMap = New-Object 'ATBackgroundColor24[]' ([Int32](([Int32]([SceneImage]::Width)) * ([Int32]([SceneImage]::Height))))
+        $this.ColorMap = New-Object 'ATBackgroundColor24[]' ([Int32]([SceneImage]::Width * [SceneImage]::Height))
 
-        If($(Test-Path $JsonConfigPath) -EQ $true) {
-            $JsonData = Get-Content -Raw $JsonConfigPath | ConvertFrom-Json -AsHashtable
+        $this.LoadFromJson($JsonConfigPath)
+    }
 
-            # THIS JSON DATA WOULD CONTAIN ONLY ONE ELEMENT CALLED COLORDATA WHICH IS A SINGLE ARRAY
-            # THAT CONTAINS EITHER A STRING, WHICH WOULD BE MAPPED TO A SPECIFIC COLOR DEFINED ABOVE,
-            # OR AN ARRAY OF R, G, B VALUES WHICH WOULD CREATE A CUSTOM COLOR.
-            #
-            # THIS LOGIC HERE IS EXTREMELY BROKEN BECAUSE OF HOW THE COLORS HAVE CHANGED. I'LL NEED TO
-            # TEASE THIS OUT.
-            [Int]$A = 0
-            Foreach($B in $JsonData['ColorData']) {
-                If($B -IS [String]) {
-                    $this.ColorMap[$A] = [ATBackgroundColor24]::new([ColorLibrary]::$B)
-                } Elseif($B -IS [Array]) {
-                    $this.ColorMap[$A] = [ATBackgroundColor24]::new(
-                        [TrueColor]::new(
-                            [ColorChannel]::new($B[0]),
-                            [ColorChannel]::new($B[1]),
-                            [ColorChannel]::new($B[2])
-                        )
-                        # [ConsoleColor24]::new($B[0], $B[1], $B[2])
-                    )
-                }
-                $A++
+    SIInternalBase(
+        [String]$JsonConfigPath,
+        [ATCoordinates]$Origin
+    ) : base() {
+        $this.Initialize($Origin)
+        $this.ColorMap = New-Object 'ATBackgroundColor24[]' ([Int32]([SceneImage]::Width * [SceneImage]::Height))
+
+        $this.LoadFromJson($JsonConfigPath)
+    }
+
+    SIInternalBase(
+        [ATBackgroundColor24[]]$ColorMap,
+        [ATCoordinates]$Origin
+    ) : base() {
+        $this.Initialize($Origin)
+        $this.ColorMap = $null
+
+        $this.CreateSceneImageATString($ColorMap)
+    }
+
+    [Void]LoadFromJson(
+        [String]$JsonConfigPath
+    ) {
+        If(([String]::IsNullOrEmpty($JsonConfigPath) -EQ $true) -OR ((Test-Path -Path $JsonConfigPath) -EQ $false)) {
+            Return
+        }
+
+        [Hashtable]$JsonData = Get-Content -Raw -Path $JsonConfigPath | ConvertFrom-Json -AsHashtable
+
+        If(($null -EQ $JsonData) -OR ($JsonData.ContainsKey('ColorData') -EQ $false) -OR ($null -EQ $JsonData['ColorData'])) {
+            Return
+        }
+
+        If($null -EQ $this.ColorMap) {
+            $this.ColorMap = New-Object 'ATBackgroundColor24[]' ([Int32]([SceneImage]::Width * [SceneImage]::Height))
+        }
+
+        [Int]$Index    = 0
+        [Int]$MaxCells = $this.ColorMap.Length
+
+        Foreach($Entry in $JsonData['ColorData']) {
+            If($Index -GE $MaxCells) {
+                Break
             }
 
-            $this.CreateSceneImageATString($this.ColorMap)
-            $this.ColorMap = $null
+            If($null -EQ $Entry) {
+                $this.ColorMap[$Index] = [ATBackgroundColor24None]::new()
+            } Elseif($Entry -IS [String]) {
+                [String]$ColorName = $Entry
+
+                If(($ColorName -EQ 'None') -OR ($ColorName.Length -EQ 0)) {
+                    $this.ColorMap[$Index] = [ATBackgroundColor24None]::new()
+                } Else {
+                    $this.ColorMap[$Index] = [ATBackgroundColor24]::new([ColorLibrary]::$ColorName)
+                }
+            } Elseif((($Entry -IS [Array]) -OR ($Entry -IS [IList])) -AND ($Entry.Count -GE 3)) {
+                $this.ColorMap[$Index] = [ATBackgroundColor24]::new(
+                    [TrueColor]::new(
+                        [ColorChannel]::new([Int]$Entry[0]),
+                        [ColorChannel]::new([Int]$Entry[1]),
+                        [ColorChannel]::new([Int]$Entry[2])
+                    )
+                )
+            } Else {
+                $this.ColorMap[$Index] = [ATBackgroundColor24None]::new()
+            }
+
+            $Index++
         }
+
+        $this.CreateSceneImageATString($this.ColorMap)
+        $this.ColorMap = $null
     }
 }

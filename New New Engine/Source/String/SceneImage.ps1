@@ -22,43 +22,93 @@ Class SceneImage {
     Static [Int]$Width  = 48
     Static [Int]$Height = 18
 
+    [ATCoordinates]$Origin
     [ATSceneImageString[,]]$Image
 
     SceneImage() {
-        $this.Image = New-Object 'ATSceneImageString[,]' ([Int32]([SceneImage]::Height)), ([Int32]([SceneImage]::Width))
+        $this.Initialize([ATCoordinates]::new(5, 17))
+    }
+
+    SceneImage(
+        [ATCoordinates]$Origin
+    ) {
+        $this.Initialize($Origin)
     }
 
     SceneImage(
         [ATSceneImageString[,]]$Image
     ) {
-        $this.Image = $Image
+        $this.Origin = [ATCoordinates]::new(5, 17)
+        $this.Image  = $Image
+    }
+
+    [Void]Initialize(
+        [ATCoordinates]$Origin
+    ) {
+        $this.Origin = ($null -EQ $Origin) ? [ATCoordinates]::new(5, 17) : [ATCoordinates]::new($Origin)
+        $this.Image  = New-Object 'ATSceneImageString[,]' ([Int32]([SceneImage]::Height)), ([Int32]([SceneImage]::Width))
     }
 
     [Void]CreateSceneImageATString(
         [ATBackgroundColor24[]]$ImageColorMap
     ) {
-        For($Row = 0; $Row -LT [SceneImage]::Height; $Row++) {
-            For($Column = 0; $Column -LT [SceneImage]::Width; $Column++) {
-                $RowFlattened = ($Row * [SceneImage]::Width) + $Column
-                
-                # THE VALUES HERE HAVE BEEN CHANGED SINCE BEING MODULARIZED
-                # THEY WERE ORIGINALLY PULLED FROM STATIC MEMBERS IN THE SCENE WINDOW CLASS,
-                # BUT IT'S NOT POSSIBLE TO LOAD THAT CLASS BEFORE THIS ONE, SO THE VALUES HAVE
-                # BEEN PRECOMPUTED AND PLACED IN THE EQUATION INSTEAD.
+        If($null -EQ $this.Origin) {
+            $this.Origin = [ATCoordinates]::new(5, 17)
+        }
+
+        If($null -EQ $this.Image) {
+            $this.Image = New-Object 'ATSceneImageString[,]' ([Int32]([SceneImage]::Height)), ([Int32]([SceneImage]::Width))
+        }
+
+        If($null -EQ $ImageColorMap) {
+            $ImageColorMap = New-Object 'ATBackgroundColor24[]' 0
+        }
+
+        For([Int]$Row = 0; $Row -LT [SceneImage]::Height; $Row++) {
+            For([Int]$Column = 0; $Column -LT [SceneImage]::Width; $Column++) {
+                [Int]$RowFlattened           = ($Row * [SceneImage]::Width) + $Column
+                [ATBackgroundColor24]$BgCell = ($RowFlattened -LT $ImageColorMap.Length) ? $ImageColorMap[$RowFlattened] : [ATBackgroundColor24None]::new()
+
+                If($null -EQ $BgCell) {
+                    $BgCell = [ATBackgroundColor24None]::new()
+                }
+
                 $this.Image[$Row, $Column] = [ATSceneImageString]::new(
-                    $ImageColorMap[$RowFlattened],
-                    [ATCoordinates]::new((5 + $Row), (32 + $Column))
+                    $BgCell,
+                    [ATCoordinates]::new(
+                        ($this.Origin.Row.Value + $Row),
+                        ($this.Origin.Column.Value + $Column)
+                    )
                 )
             }
         }
     }
 
+    [Void]CreateSceneImageATString(
+        [ATBackgroundColor24[]]$ImageColorMap,
+        [ATCoordinates]$Origin
+    ) {
+        If($null -NE $Origin) {
+            $this.Origin = [ATCoordinates]::new($Origin)
+        }
+
+        $this.CreateSceneImageATString($ImageColorMap)
+    }
+
     [String]ToAnsiControlSequenceString() {
         [String]$Composite = ''
 
-        For($Row = 0; $Row -LT [SceneImage]::Height; $Row++) {
-            For($Column = 0; $Column -LT [SceneImage]::Width; $Column++) {
-                $Composite += "$($this.Image[$Row, $Column].ToAnsiControlSequenceString())"
+        If($null -EQ $this.Image) {
+            Return ''
+        }
+
+        For([Int]$Row = 0; $Row -LT [SceneImage]::Height; $Row++) {
+            For([Int]$Column = 0; $Column -LT [SceneImage]::Width; $Column++) {
+                [ATSceneImageString]$Cell = $this.Image[$Row, $Column]
+
+                If($null -NE $Cell) {
+                    $Composite += "$($Cell.ToAnsiControlSequenceString())"
+                }
             }
         }
 

@@ -126,9 +126,14 @@ Foreach($File in (Get-ChildItem "$($PSScriptRoot)/Source/Enums")) {
 . "$($DirCombat)/BattleCalculator.ps1"
 . "$($DirCombat)/BattleCatalog.ps1"
 . "$($DirCombat)/BattleManager.ps1"
+. "$($DirMapping)/FastNoiseLite.ps1"
 . "$($DirMapping)/MapTile.ps1"
+. "$($DirMapping)/SceneImageCatalog.ps1"
+. "$($DirMapping)/WorldMap.ps1"
+. "$($DirMapping)/WorldGenerator.ps1"
 
-[BattleCatalog]::EnemyImageDirectory = "$($PSScriptRoot)/Resources/ImageData/Enemies"
+[BattleCatalog]::EnemyImageDirectory     = "$($PSScriptRoot)/Resources/ImageData/Enemies"
+[SceneImageCatalog]::SceneImageDirectory = "$($PSScriptRoot)/Resources/ImageData/Scenes"
 
 
 
@@ -170,6 +175,10 @@ Foreach($File in (Get-ChildItem "$($PSScriptRoot)/Source/Enums")) {
 . "$($DirUi)/Panels/UIBattlePartyMemberPanel.ps1"
 . "$($DirUi)/Panels/UIBattleCommandPanel.ps1"
 . "$($DirUi)/Panels/UIBattleLogPanel.ps1"
+. "$($DirUi)/Panels/UIScenePanel.ps1"
+. "$($DirUi)/Panels/UIWorldStatusBarPanel.ps1"
+. "$($DirUi)/Panels/UIWorldMessagePanel.ps1"
+. "$($DirUi)/Panels/UITownOverlayPanel.ps1"
 
 
 

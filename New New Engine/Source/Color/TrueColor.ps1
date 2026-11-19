@@ -286,6 +286,22 @@ Class ColorLibrary {
     Static [TrueColor]$ElementAging                 = [ColorLibrary]::DarkKhaki
     Static [TrueColor]$ElementHealing               = [ColorLibrary]::AppleMintLight
     Static [TrueColor]$ElementAugment               = [ColorLibrary]::AppleOrangeLight
+    Static [TrueColor]$NavBorderExitOpen            = [ColorLibrary]::AppleGreenLight
+    Static [TrueColor]$NavBorderExitBlocked         = [ColorLibrary]::AppleRedLight
+    Static [TrueColor]$PoiTownAccent                = [ColorLibrary]::AppleYellowLight
+    Static [TrueColor]$PoiCaveAccent                = [ColorLibrary]::AppleOrangeLight
+    Static [TrueColor]$PoiDungeonAccent             = [ColorLibrary]::ApplePurpleLight
+    Static [TrueColor]$PoiLandmarkAccent            = [ColorLibrary]::AppleCyanLight
+    Static [TrueColor]$BiomeOceanColor              = [ColorLibrary]::AppleBlueDark
+    Static [TrueColor]$BiomePlainsColor             = [ColorLibrary]::AppleGreenLight
+    Static [TrueColor]$BiomeHighlandsColor          = [ColorLibrary]::Goldenrod
+    Static [TrueColor]$BiomeForestColor             = [ColorLibrary]::ForestGreen
+    Static [TrueColor]$BiomeDarkForestColor         = [ColorLibrary]::AppleIndigoLight
+    Static [TrueColor]$BiomeTundraColor             = [ColorLibrary]::LightCyan
+    Static [TrueColor]$BiomeHighTundraColor         = [ColorLibrary]::GhostWhite
+    Static [TrueColor]$BiomeDesertColor             = [ColorLibrary]::SandyBrown
+    Static [TrueColor]$BiomeBadlandsColor           = [ColorLibrary]::AppleOrangeDark
+    Static [TrueColor]$BiomeSwampColor              = [ColorLibrary]::AppleMintDark
     Static [TrueColor]$Random                       = [TrueColor]::new(
         [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255)),
         [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255)),
