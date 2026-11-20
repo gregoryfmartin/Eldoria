@@ -302,11 +302,6 @@ Class ColorLibrary {
     Static [TrueColor]$BiomeDesertColor             = [ColorLibrary]::SandyBrown
     Static [TrueColor]$BiomeBadlandsColor           = [ColorLibrary]::AppleOrangeDark
     Static [TrueColor]$BiomeSwampColor              = [ColorLibrary]::AppleMintDark
-    Static [TrueColor]$Random                       = [TrueColor]::new(
-        [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255)),
-        [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255)),
-        [ColorChannel]::new((Get-Random -Minimum 1 -Maximum 255))
-    )
 
     Static [TrueColor]GetRandom() {
         Return [TrueColor]::new(
